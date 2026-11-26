@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillSprout – Academic Roadmap Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+:root{
+  --bg:#060913;
+  --card:rgba(15,23,42,.62);
+  --card-elev:rgba(22,33,58,.78);
+  --bd:rgba(148,163,184,.16);
+  --bd-hi:rgba(255,255,255,.11);
+  --tx:#f1f5f9;
+  --mut:#94a3b8;
+  --ind:#818cf8;
+  --vio:#a78bfa;
+  --em:#34d399;
+  --am:#fbbf24;
+  --rose:#fb7185;
+  --cyan:#38bdf8;
+  --inp:rgba(9,14,28,.72);
+  --shadow:0 12px 36px -8px rgba(0,0,0,.55);
+}
+[data-theme=light]{
+  --bg:#eef2ff;
+  --card:rgba(255,255,255,.78);
+  --card-elev:rgba(255,255,255,.94);
+  --bd:rgba(100,116,139,.22);
+  --bd-hi:rgba(255,255,255,.9);
+  --tx:#0f172a;
+  --mut:#475569;
+  --ind:#4f46e5;
+  --vio:#7c3aed;
+  --em:#059669;
+  --am:#d97706;
+  --rose:#e11d48;
+  --cyan:#0284c7;
+  --inp:rgba(255,255,255,.92);
+  --shadow:0 10px 30px -8px rgba(30,41,59,.14);
+}
+*{box-sizing:border-box}
+html,body{height:auto;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{
+  margin:0;color:var(--tx);background:var(--bg);min-height:100vh;overflow-x:hidden;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Animated Aurora Mesh Orbs */
+.aurora{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.orb{position:absolute;border-radius:999px;filter:blur(95px);opacity:.38;animation:floatOrb 22s ease-in-out infinite alternate}
+[data-theme=light] .orb{opacity:.28}
+.orb-1{width:540px;height:540px;top:-120px;left:-90px;background:radial-gradient(circle,#6366f1,#4338ca)}
+.orb-2{width:460px;height:460px;top:15%;right:-110px;background:radial-gradient(circle,#10b981,#0d9488);animation-delay:-7s}
+.orb-3{width:500px;height:500px;bottom:-150px;left:32%;background:radial-gradient(circle,#8b5cf6,#ec4899);opacity:.22;animation-delay:-14s}
+@keyframes floatOrb{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(35px,25px) scale(1.08)}
+  100%{transform:translate(-25px,40px) scale(.95)}
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.28);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(129,140,248,.55)}
+
+/* Layered Glass Cards */
+.card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:18px;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--bd-hi);
+  transition:border-color .25s,box-shadow .25s;
+}
+.card-elev{
+  background:var(--card-elev);
+  border:1px solid var(--bd);
+  border-radius:20px;
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.65),inset 0 1px 0 var(--bd-hi);
+}
+.t-mut{color:var(--mut)}.t-ind{color:var(--ind)}.t-em{color:var(--em)}.t-am{color:var(--am)}.t-rose{color:var(--rose)}.t-cyan{color:var(--cyan)}
+
+/* Buttons & Inputs */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:600;
+  border:1px solid var(--bd);background:var(--inp);color:var(--tx);
+  cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 var(--bd-hi);
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,border-color .2s,background .2s;
+}
+.btn:hover{transform:translateY(-1.5px);border-color:color-mix(in srgb,var(--ind) 55%,var(--bd))}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:8px}
+.btn-p{
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-color:transparent;
+  box-shadow:0 6px 20px rgba(99,102,241,.42),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.btn-p:hover{box-shadow:0 8px 26px rgba(99,102,241,.58),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-a{
+  background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1c1100;border-color:transparent;font-weight:700;
+  box-shadow:0 4px 16px rgba(245,158,11,.36),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn-em{
+  background:linear-gradient(135deg,#10b981,#34d399);color:#022c22;border-color:transparent;font-weight:700;
+  box-shadow:0 4px 16px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.inp{
+  width:100%;padding:9px 12px;border-radius:11px;background:var(--inp);
+  border:1px solid var(--bd);color:var(--tx);font-size:13.5px;outline:none;
+  transition:border .2s,box-shadow .2s;
+}
+.inp:focus{border-color:var(--ind);box-shadow:0 0 0 3px rgba(129,140,248,.24)}
+
+/* Badges & Shimmer */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:2.5px 8.5px;border-radius:99px;
+  font-size:11px;font-weight:700;letter-spacing:.01em;
+  background:color-mix(in srgb,currentColor 14%,transparent);
+  border:1px solid color-mix(in srgb,currentColor 22%,transparent);
+}
+.shimmer{position:relative;overflow:hidden}
+.shimmer::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.26) 50%,transparent 75%);
+  transform:translateX(-100%);animation:shimmer 3.2s infinite;
+}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+
+.pill{
+  padding:8px 14px;border-radius:11px;border:1px solid var(--bd);
+  background:var(--inp);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;
+}
+.pill:hover{border-color:color-mix(in srgb,var(--ind) 50%,var(--bd))}
+.pill.on{
+  border-color:var(--ind);
+  background:color-mix(in srgb,var(--ind) 22%,transparent);
+  color:var(--ind);font-weight:700;transform:scale(1.02);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ind) 35%,transparent);
+}
+
+/* Quiz Option Buttons */
+.q-opt{
+  width:100%;text-align:left;padding:11px 14px;border-radius:12px;
+  border:1px solid var(--bd);background:var(--inp);color:var(--tx);
+  font-size:13px;font-weight:500;cursor:pointer;
+  display:flex;align-items:flex-start;gap:10px;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+}
+.q-opt:hover{border-color:color-mix(in srgb,var(--ind) 60%,var(--bd));transform:translateX(2px)}
+.q-opt.sel{
+  border-color:var(--ind);
+  background:color-mix(in srgb,var(--ind) 18%,var(--inp));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ind) 45%,transparent);
+}
+.q-opt.ok{
+  border-color:var(--em);
+  background:color-mix(in srgb,var(--em) 18%,var(--inp));
+}
+.q-opt.bad{
+  border-color:var(--rose);
+  background:color-mix(in srgb,var(--rose) 18%,var(--inp));
+}
+
+/* Course Cards */
+.st-completed{--ac:var(--em)}.st-enrolled{--ac:var(--ind)}.st-unlocked{--ac:var(--am)}.st-locked{--ac:var(--mut)}
+.cc{
+  border:1px solid color-mix(in srgb,var(--ac) 36%,var(--bd));
+  border-left:3.5px solid var(--ac);
+  border-radius:14px;padding:11px 12px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 8%,var(--card)),var(--card));
+  box-shadow:inset 0 1px 0 var(--bd-hi);
+  transition:transform .24s cubic-bezier(.34,1.56,.64,1),box-shadow .24s,border-color .24s;
+}
+.cc:hover{
+  transform:translateY(-2.5px);
+  border-color:color-mix(in srgb,var(--ac) 70%,transparent);
+  box-shadow:0 10px 24px -8px color-mix(in srgb,var(--ac) 35%,transparent),inset 0 1px 0 var(--bd-hi);
+}
+.st-unlocked.cc{animation:glow 2.6s ease-in-out infinite}
+.st-locked.cc{opacity:.66}
+.pop{animation:pop .9s cubic-bezier(.34,1.56,.64,1)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0),inset 0 1px 0 var(--bd-hi)}50%{box-shadow:0 0 20px 1px rgba(251,191,36,.28),inset 0 1px 0 var(--bd-hi)}}
+@keyframes pop{0%{transform:scale(.86);box-shadow:0 0 0 0 rgba(52,211,153,.85)}60%{transform:scale(1.04)}100%{transform:scale(1);box-shadow:0 0 0 22px rgba(52,211,153,0)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.up{animation:up .45s both cubic-bezier(.2,.8,.2,1)}
+
+/* Slide-Over Inspector Drawer */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.62);
+  backdrop-filter:blur(6px);animation:fadeIn .25s ease-out;
+}
+.drawer-panel{
+  position:fixed;top:0;right:0;bottom:0;z-index:65;width:100%;max-width:500px;
+  background:var(--card-elev);border-left:1px solid var(--bd);
+  backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+  box-shadow:-20px 0 60px rgba(0,0,0,.6);
+  animation:slideLeft .32s cubic-bezier(.16,1,.3,1);
+  overflow-y:auto;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideLeft{from{transform:translateX(100%)}to{transform:translateX(0)}}
+
+/* Toasts & Confetti */
+@keyframes tin{from{opacity:0;transform:translateX(30px) scale(.95)}to{opacity:1;transform:none}}
+.toast{animation:tin .35s cubic-bezier(.34,1.56,.64,1);border-left:4px solid var(--ac);max-width:350px}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.flow{stroke-dasharray:6 6;animation:flow .8s linear infinite}
+@keyframes conf{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg) scale(.4);opacity:0}}
+.cf{position:fixed;left:50%;top:40%;width:9px;height:9px;border-radius:2px;pointer-events:none;animation:conf 1.25s ease-out forwards;z-index:85}
+
+/* Rings, Bars & Checkboxes */
+.ring{transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 6px rgba(129,140,248,.35))}
+.bar{height:6px;border-radius:99px;background:var(--bd);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#34d399);transition:width .55s cubic-bezier(.4,0,.2,1)}
+.chk{
+  width:16px;height:16px;border-radius:5px;border:1.5px solid var(--mut);
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  transition:all .2s;color:#fff;
+}
+.chk.on{background:var(--em);border-color:var(--em);transform:scale(1.08);box-shadow:0 0 10px rgba(52,211,153,.4)}
+
+/* Segmented Tabs */
+.seg-tabs{
+  display:inline-flex;gap:4px;padding:4px;border-radius:14px;
+  background:var(--card);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--bd-hi);
+}
+.tab{
+  padding:7px 14px;font-size:13px;font-weight:600;border-radius:10px;
+  cursor:pointer;color:var(--mut);display:flex;gap:6px;align-items:center;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;
+}
+.tab:hover{color:var(--tx)}
+.tab.on{
+  color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  box-shadow:0 4px 14px rgba(99,102,241,.4),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.node{cursor:pointer;transition:opacity .25s}.node rect{transition:all .25s}
+.kbd{
+  display:inline-block;padding:1px 5px;font-size:10px;font-family:'JetBrains Mono',monospace;
+  border-radius:5px;border:1px solid var(--bd);background:var(--inp);color:var(--mut);
+}
+#print-area{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{display:block;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:24px}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo,useRef}=React;
+
+const IC={
+  check:'M20 6 9 17l-5-5',
+  lock:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',
+  unlock:'M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5z',
+  sun:'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0',
+  moon:'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z',
+  search:'m21 21-4.3-4.3M3 11a8 8 0 1 0 16 0 8 8 0 0 0-16 0',
+  map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z',
+  graph:'M4 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0M16 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0M10 19a2 2 0 1 0 4 0 2 2 0 0 0-4 0M7 7l4 10M17 7l-4 10',
+  book:'M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM4 16',
+  print:'M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z',
+  reset:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+  x:'M18 6 6 18M6 6l12 12',
+  alert:'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+  spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
+  plus:'M12 5v14M5 12h14',
+  chev:'m6 9 6 6 6-6',
+  clock:'M12 7v5l3 2M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0',
+  edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  info:'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  award:'M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.21 13.89 7 23l5-3 5 3-1.21-9.12',
+  flame:'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z',
+  play:'M5 3l14 9-14 9V3z',
+  pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+  down:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+  up:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
+  zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
+  calc:'M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2',
+  target:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  arrowR:'M5 12h14M12 5l7 7-7 7',
+  arrowL:'M19 12H5M12 19l-7-7 7-7'
+};
+const Icon=({n,s=16,c=''})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={c}><path d={IC[n]}/></svg>;
+
+/* ---------- CATALOG & SYLLABUS DATA ---------- */
+const RAW=`CS100|Computational Thinking Bridge|3|B||Z
+MA101|Calculus & Linear Algebra|4|B||X
+PH101|Engineering Physics|3|B||X
+EE101|Basic Electrical Engineering|3|B||X
+HS101|Technical Communication|3|B||X
+CS101|Programming Fundamentals|4|B||X
+CS102|Web Foundations: HTML & CSS|3|B||SIW
+ME101|Engineering Mechanics|3|B|PH101|M
+ME102|Engineering Graphics|3|B||M
+MA102|Differential Equations & Calculus II|4|I|MA101|X
+CS202|Discrete Mathematics|3|I|MA101|SIAY
+CS203|Digital Logic Design|3|I|EE101|SIE
+CS204|Object-Oriented Programming|4|I|CS101|SI
+CS205|JavaScript & Frontend Development|3|I|CS102|W
+CS201|Data Structures|4|I|CS101|SIWADCY
+MA201|Probability & Statistics|3|I|MA101|ADE
+EC201|Analog Electronics|3|I|EE101,PH101|E
+ME201|Thermodynamics|3|I|ME101,MA102|M
+ME202|Manufacturing Processes|3|I|ME102|M
+CS302|Database Management Systems|4|I|CS101|SIWDC
+CS303|Computer Organization|3|I|CS203|E
+CS306|Computer Networks|3|I|CS101|Y
+CS307|Software Engineering|3|I|CS204|WC
+CS310|Cloud Computing|3|I|CS101|C
+CS311|Cryptography|3|A|CS202|Y
+CS312|React & Modern UI|3|I|CS205|W
+CS305|Backend Development with Node.js|4|I|CS205|W
+CS301|Algorithms|4|A|CS201,CS202|SIAD
+CS304|Operating Systems|4|A|CS201,CS303|C
+CS308|Machine Learning|4|A|MA201,CS101|AD
+CS309|Data Mining & Analytics|3|I|CS302,MA201|D
+CS401|Full-Stack Capstone|4|A|CS305,CS312,CS302|W
+CS402|Deep Learning|4|A|CS308|A
+CS403|DevOps & CI/CD|3|I|CS310,CS307|C
+CS404|Network Security|3|A|CS311,CS306|Y
+CS405|Big Data Systems|3|A|CS309,CS302|D
+CS406|Web Application Security|3|A|CS305|WY
+CS407|Natural Language Processing|3|A|CS308|A
+CS408|Containers & Kubernetes|3|A|CS310|C
+EC301|Signals & Systems|4|A|MA102,EC201|E
+EC302|Embedded Systems|3|I|CS203,EC201|E
+EC303|VLSI Basics|3|A|CS203|E
+ME301|Fluid Mechanics|3|I|ME201|M
+ME302|CAD/CAM|3|I|ME202|M`;
+
+const DIF={B:'Beginner',I:'Intermediate',A:'Advanced'};
+const MODS=['Foundations','Core Concepts','Applied Lab','Assessment & Project'];
+const CT={W:'Full-Stack Web',A:'AI & ML',D:'Data Science',C:'Cloud & DevOps',Y:'Cybersecurity'};
+
+const BASE_COURSES=RAW.split('\n').map(l=>{
+  const[code,title,cr,d,p,tags]=l.split('|');
+  return{
+    code,title,credits:+cr,difficulty:DIF[d],
+    prerequisites:p?p.split(','):[],tags,
+    careerTags:[...tags].filter(t=>CT[t]).map(t=>CT[t]),
+    modules:MODS
+  };
+});
+
+const BR={CSE:'S',IT:'I',ECE:'E',Mechanical:'M'};
+const PATHS=[['W','Full-Stack Web'],['A','AI & Machine Learning'],['D','Data Science'],['C','Cloud & DevOps'],['Y','Cybersecurity']];
+const GRADES=[
+  {label:'O (10)',pts:10,desc:'Outstanding'},
+  {label:'A+ (9.5)',pts:9.5,desc:'Exemplary'},
+  {label:'A (9)',pts:9,desc:'Excellent'},
+  {label:'B+ (8)',pts:8,desc:'Very Good'},
+  {label:'B (7)',pts:7,desc:'Good'},
+  {label:'C (6)',pts:6,desc:'Satisfactory'}
+];
+
+function getSyllabus(c){
+  const hrsPerCr={Beginner:2,Intermediate:2.75,Advanced:3.5}[c.difficulty]||2.5;
+  const totalHrs=(c.credits*hrsPerCr).toFixed(1);
+  return{
+    desc:c.desc||`Comprehensive undergraduate study of ${c.title.toLowerCase()}, bridging theoretical principles with hands-on laboratory engineering and structured project milestones.`,
+    outcomes:[
+      `Analyze core principles and formal models underlying ${c.title}.`,
+      `Design, implement, and benchmark practical solutions in applied lab sessions.`,
+      `Synthesize concepts into an end-of-term capstone artifact ready for portfolio review.`
+    ],
+    breakdown:[
+      {label:'Lectures & Reading',hrs:(c.credits*1.0).toFixed(1)},
+      {label:'Hands-on Labs',hrs:(c.credits*1.0).toFixed(1)},
+      {label:'Self-Study & Prep',hrs:(totalHrs - c.credits*2).toFixed(1)}
+    ],
+    totalHrs
+  };
+}
+
+/* ---------- QUESTION BANK FOR PATHWAYS & COURSES ---------- */
+const PATHWAY_TESTS={
+  W:{
+    title:'Full-Stack Web Engineering Readiness',
+    subtitle:'HTTP lifecycle, React reconciliation, REST/GraphQL APIs, SQL indexing, and browser security.',
+    durationMin:10,
+    questions:[
+      {
+        q:'A React list renders 5,000 items and lags when users type in a search box. Which combination best resolves input jank?',
+        opts:['Use array index as key on every item','Wrap the filtered list in React.memo and defer the search query with useDeferredValue / debouncing','Move all state into localStorage on every keystroke','Disable StrictMode in production'],
+        ans:1,
+        exp:'Deferring expensive list re-renders keeps the controlled input responsive while memoization prevents unnecessary subtree work.'
+      },
+      {
+        q:'Which HTTP status code and header pair correctly instructs a client that a resource moved permanently to a new URI?',
+        opts:['302 Found + Content-Location','301 Moved Permanently + Location','410 Gone + Referer','204 No Content + Upgrade'],
+        ans:1,
+        exp:'301 Moved Permanently paired with the Location header tells browsers and search crawlers to update bookmarks and follow the new URL.'
+      },
+      {
+        q:'You store JWT session tokens in localStorage and render unsanitized user comments via dangerouslySetInnerHTML. What is the primary risk?',
+        opts:['SQL Injection on the CDN edge','Stored XSS allowing an attacker script to exfiltrate the JWT from localStorage','CSRF token replay via CORS preflight','DNS cache poisoning'],
+        ans:1,
+        exp:'Unsanitized HTML enables Stored XSS, and tokens in localStorage are accessible to any JavaScript running on the origin (unlike HttpOnly cookies).'
+      },
+      {
+        q:'A PostgreSQL query filtering by `WHERE user_id = $1 AND status = $2 ORDER BY created_at DESC` is slow on 10M rows. What index is optimal?',
+        opts:['Separate HASH indexes on user_id and created_at','A composite B-tree index on (user_id, status, created_at DESC)','A GIN index on status','Full-text index on user_id'],
+        ans:1,
+        exp:'A composite B-tree index matching equality predicates first (user_id, status) followed by the sort key (created_at DESC) satisfies both filtering and ordering without an extra sort.'
+      },
+      {
+        q:'Why does a browser send an HTTP OPTIONS preflight request before a cross-origin POST with `Content-Type: application/json`?',
+        opts:['To negotiate TLS 1.3 cipher suites','Because application/json is not a CORS-safelisted content type, so the browser verifies server permission via Access-Control-Allow-* headers','To compress the JSON payload with Brotli','To warm up the DNS resolver'],
+        ans:1,
+        exp:'Non-simple requests trigger a CORS preflight OPTIONS check so the server explicitly opts in via Access-Control-Allow-Origin and Access-Control-Allow-Headers.'
+      },
+      {
+        q:'In Node.js, what happens if a CPU-bound image compression loop runs synchronously inside an Express route handler?',
+        opts:['Node automatically spawns a worker thread for the loop','It blocks the single-threaded event loop, stalling all concurrent incoming requests','V8 garbage-collects the loop after 50ms','Libuv moves it to the thread pool automatically'],
+        ans:1,
+        exp:'Synchronous JS execution blocks the main event loop; CPU-heavy tasks should be offloaded to Worker Threads or a background job queue.'
+      },
+      {
+        q:'Which caching strategy serves stale assets immediately while fetching an updated version in the background for next load?',
+        opts:['no-store','stale-while-revalidate','must-revalidate with max-age=0','private, no-cache'],
+        ans:1,
+        exp:'Cache-Control: stale-while-revalidate balances instant latency with eventual freshness by updating the cache asynchronously.'
+      }
+    ]
+  },
+  A:{
+    title:'AI & Machine Learning Readiness',
+    subtitle:'Linear algebra foundations, gradient optimization, overfitting diagnostics, neural architectures, and evaluation metrics.',
+    durationMin:10,
+    questions:[
+      {
+        q:'Your binary classifier achieves 99.2% accuracy on a dataset where 99.1% of samples are negative, yet fails completely in production. What happened?',
+        opts:['Vanishing gradients in the output layer','Class imbalance masked by accuracy; the model predicts the majority class with near-zero recall on positives','Learning rate was too small','Batch normalization leaked test labels'],
+        ans:1,
+        exp:'Accuracy is misleading on imbalanced data; Precision-Recall AUC, F1-score, and class-weighted loss reveal true minority-class performance.'
+      },
+      {
+        q:'During deep neural network training, training loss is very low (0.02) while validation loss climbs steadily after epoch 8. Which action directly addresses this?',
+        opts:['Increase model depth and remove dropout','Apply weight decay (L2 regularization), dropout, data augmentation, or early stopping','Increase the learning rate by 10x','Remove validation split'],
+        ans:1,
+        exp:'High variance (overfitting) occurs when a model memorizes training data; regularization and early stopping improve generalization.'
+      },
+      {
+        q:'Why do Transformer architectures scale dot-product attention scores by 1/√d_k before applying Softmax?',
+        opts:['To reduce memory complexity from O(n²) to O(n)','To prevent large dot products from pushing Softmax into regions with vanishingly small gradients','To enforce causal masking','To normalize token embeddings to unit L1 norm'],
+        ans:1,
+        exp:'As key dimension d_k grows, dot products grow in magnitude, saturating Softmax and causing tiny gradients.'
+      },
+      {
+        q:'Which matrix factorization decomposes any real m×n matrix A into UΣVᵀ for dimensionality reduction and pseudoinverse computation?',
+        opts:['Cholesky Decomposition','Singular Value Decomposition (SVD)','LU Decomposition','QR Factorization'],
+        ans:1,
+        exp:'SVD exists for every rectangular matrix and underpins PCA, low-rank approximation, and Moore-Penrose pseudoinverses.'
+      },
+      {
+        q:'In gradient descent with Adam, what do the first and second moment estimates track?',
+        opts:['Training accuracy and validation accuracy','Exponentially decaying averages of past gradients (momentum) and squared gradients (adaptive per-parameter scaling)','Hessian eigenvalues and condition number','Batch size and epoch count'],
+        ans:1,
+        exp:'Adam combines momentum (first moment) with RMSProp-style adaptive learning rates (second moment) plus bias correction.'
+      },
+      {
+        q:'You fit StandardScaler on the entire dataset before splitting into train and test sets. Why is this a methodological flaw?',
+        opts:['StandardScaler only works on categorical features','Data leakage: test set mean and variance leak into training preprocessing, inflating validation metrics','It causes division by zero','Tree models require unscaled features'],
+        ans:1,
+        exp:'All preprocessing transformers must be fit strictly on the training fold and then applied to validation/test folds.'
+      }
+    ]
+  },
+  D:{
+    title:'Data Science & Analytics Readiness',
+    subtitle:'Statistical inference, hypothesis testing, SQL window functions, feature engineering, and big data pipelines.',
+    durationMin:10,
+    questions:[
+      {
+        q:'An A/B test reports p = 0.03 with α = 0.05 across 20 simultaneous independent metrics without correction. What is the key risk?',
+        opts:['Type II error (false negative)','Multiple comparisons problem inflating family-wise false positive rate (Type I error)','Underfitting the control group','Simpson’s paradox'],
+        ans:1,
+        exp:'Testing 20 hypotheses at α=0.05 yields a 1 - 0.95^20 ≈ 64% chance of at least one false positive unless Bonferroni or Benjamini-Hochberg FDR correction is applied.'
+      },
+      {
+        q:'Which SQL window function computes a 7-day rolling average of daily revenue per region?',
+        opts:['GROUP BY region, date HAVING AVG(rev)','AVG(rev) OVER (PARTITION BY region ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)','RANK() OVER (ORDER BY rev DESC)','COALESCE(rev, 7)'],
+        ans:1,
+        exp:'Window frames with PARTITION BY and ROWS BETWEEN 6 PRECEDING AND CURRENT ROW compute sliding aggregations without collapsing rows.'
+      },
+      {
+        q:'When aggregated data shows Trend A, yet every individual subgroup shows the opposite Trend B, what phenomenon is occurring?',
+        opts:['Central Limit Theorem','Simpson’s Paradox caused by a confounding variable and unequal subgroup sizes','Heteroscedasticity','Multicollinearity'],
+        ans:1,
+        exp:'Simpson’s Paradox arises when a lurking confounder reverses the direction of association upon aggregation.'
+      },
+      {
+        q:'Why is Parquet preferred over CSV for analytical workloads in Spark or DuckDB?',
+        opts:['Parquet is human-readable plain text','Columnar storage with predicate pushdown, schema enforcement, and run-length/dictionary compression','Parquet supports ACID row-level updates natively','CSV cannot store floating-point numbers'],
+        ans:1,
+        exp:'Columnar formats let query engines read only referenced columns and skip row groups using min/max metadata statistics.'
+      },
+      {
+        q:'In linear regression, high Variance Inflation Factor (VIF > 10) among predictors indicates:',
+        opts:['Non-normal residuals','Severe multicollinearity inflating coefficient standard errors','Autocorrelation in time series','Target leakage'],
+        ans:1,
+        exp:'Multicollinearity makes individual regression coefficient estimates unstable and sensitive to small data changes.'
+      },
+      {
+        q:'Which metric best evaluates a regression model when large outlier errors should be penalized heavily?',
+        opts:['Mean Absolute Error (MAE)','Root Mean Squared Error (RMSE)','R-squared rank','Jaccard Similarity'],
+        ans:1,
+        exp:'Squaring residuals in RMSE weights large deviations quadratically compared to linear MAE.'
+      }
+    ]
+  },
+  C:{
+    title:'Cloud & DevOps Engineering Readiness',
+    subtitle:'Linux internals, container isolation, Kubernetes scheduling, CI/CD pipelines, and distributed fault tolerance.',
+    durationMin:10,
+    questions:[
+      {
+        q:'Which two Linux kernel primitives provide filesystem/process isolation and CPU/memory resource limits for Docker containers?',
+        opts:['SELinux and iptables','Namespaces and Control Groups (cgroups)','systemd and journald','cron and nice'],
+        ans:1,
+        exp:'Namespaces isolate what a container can see (PID, net, mount), while cgroups meter and limit what resources it can consume.'
+      },
+      {
+        q:'In Kubernetes, a Pod repeatedly enters `CrashLoopBackOff` right after startup despite passing image pull. Which command reveals the previous container’s exit logs?',
+        opts:['kubectl get nodes -o wide','kubectl logs <pod> --previous','kubectl cordon <node>','kubectl top pods'],
+        ans:1,
+        exp:'`kubectl logs --previous` fetches stdout/stderr from the terminated container instance before the kubelet restarted it.'
+      },
+      {
+        q:'What distinguishes a Kubernetes Readiness Probe from a Liveness Probe?',
+        opts:['Readiness restarts stuck containers; Liveness removes Pods from Service endpoints','Readiness gates traffic routing via Service endpoints; Liveness triggers a container restart when unhealthy','They are identical aliases','Liveness runs only once at node boot'],
+        ans:1,
+        exp:'Failing readiness temporarily stops new traffic without killing the container (useful during warm-up); failing liveness restarts deadlocked processes.'
+      },
+      {
+        q:'In Terraform, why is remote state locking (e.g., S3 + DynamoDB or Terraform Cloud) critical for team CI/CD workflows?',
+        opts:['It encrypts container images','It prevents concurrent `terraform apply` runs from corrupting the state file and creating conflicting cloud resources','It replaces IAM permissions','It compiles HCL into Go binaries'],
+        ans:1,
+        exp:'State locking serializes infrastructure mutations so two pipelines cannot simultaneously modify overlapping resources.'
+      },
+      {
+        q:'According to the CAP Theorem, during a network partition (P) between two database regions, a distributed store must choose between:',
+        opts:['Latency and Throughput','Linearizable Consistency (C) and High Availability (A)','Encryption and Compression','Vertical and Horizontal scaling'],
+        ans:1,
+        exp:'When packets are dropped between partitions, nodes must either reject writes/reads to preserve consistency (CP) or serve potentially stale responses (AP).'
+      },
+      {
+        q:'Which deployment strategy routes 5% of live production traffic to a new release, monitors error/latency SLOs, and gradually shifts to 100%?',
+        opts:['Recreate deployment','Canary rollout','Big-bang cutover','Shadow DNS'],
+        ans:1,
+        exp:'Canary releases limit blast radius by validating new versions on a small slice of real traffic before full promotion.'
+      }
+    ]
+  },
+  Y:{
+    title:'Cybersecurity & Cryptography Readiness',
+    subtitle:'Applied cryptography, network protocols, web exploitation defenses, and zero-trust identity architecture.',
+    durationMin:10,
+    questions:[
+      {
+        q:'Why must user passwords be hashed with Argon2id or bcrypt using a unique per-user salt rather than plain SHA-256?',
+        opts:['SHA-256 is reversible','SHA-256 is too fast on GPUs and unsalted hashes fall to precomputed rainbow tables; Argon2id is memory-hard and salted','bcrypt encrypts passwords with a symmetric key','Salts compress database storage'],
+        ans:1,
+        exp:'Memory-hard slow KDFs resist GPU/ASIC brute-force cracking, and unique salts ensure identical passwords produce distinct digests.'
+      },
+      {
+        q:'In TLS 1.3, how is Perfect Forward Secrecy (PFS) guaranteed even if the server’s long-term private key is compromised years later?',
+        opts:['By using RSA key transport','By negotiating ephemeral Diffie-Hellman (ECDHE) session keys that are discarded after the session ends','By disabling certificate revocation','By reusing session tickets indefinitely'],
+        ans:1,
+        exp:'Ephemeral ECDHE keys are never persisted to disk, so recorded ciphertext cannot be decrypted later with the static identity key.'
+      },
+      {
+        q:'Which defense completely eliminates SQL Injection when executing dynamic user input in relational databases?',
+        opts:['Escaping single quotes with regex','Parameterized queries / prepared statements separating SQL code from bound data values','Base64-encoding user input','Hiding database error messages'],
+        ans:1,
+        exp:'Prepared statements compile the SQL structure first and treat bound parameters strictly as literal values, never executable syntax.'
+      },
+      {
+        q:'During a TCP SYN Flood DoS attack, which kernel mechanism allows a server to validate client IPs without allocating half-open TCB state?',
+        opts:['ARP spoofing','SYN Cookies encoding connection parameters in the initial sequence number','Disabling ICMP echo','Increasing MTU to 9000'],
+        ans:1,
+        exp:'SYN cookies reconstruct connection state from the client’s returning ACK sequence number, preventing half-open queue exhaustion.'
+      },
+      {
+        q:'What is the fundamental security advantage of asymmetric digital signatures (e.g., Ed25519) over symmetric HMAC-SHA256?',
+        opts:['Asymmetric signatures are faster to compute','Public verifiability & non-repudiation: anyone with the public key can verify authenticity without possessing the signing secret','Ed25519 works without hash functions','HMAC cannot detect tampering'],
+        ans:1,
+        exp:'HMAC requires sharing the secret key with every verifier, whereas asymmetric signatures allow public verification while keeping the private signing key isolated.'
+      },
+      {
+        q:'Which HTTP response header restricts which origins can load scripts, styles, and frames, mitigating XSS impact?',
+        opts:['Strict-Transport-Security','Content-Security-Policy (CSP)','X-Content-Type-Options','ETag'],
+        ans:1,
+        exp:'A strict Content-Security-Policy blocks unauthorized inline scripts and untrusted external script origins.'
+      }
+    ]
+  }
+};
+
+const COURSE_QUIZZES={
+  CS100:[
+    {q:'What is decomposition in computational thinking?',opts:['Deleting unused variables','Breaking a complex problem into smaller, manageable sub-problems','Converting binary to hexadecimal','Running code without testing'],ans:1,exp:'Decomposition divides large problems into modular pieces that can be solved and tested independently.'},
+    {q:'Which construct repeats a sequence of instructions until a condition becomes false?',opts:['Variable assignment','Loop / Iteration','Type casting','Comment block'],ans:1,exp:'Iteration (for/while loops) automates repetitive steps based on a termination condition.'},
+    {q:'An algorithm must always terminate after a finite number of steps. This property is called:',opts:['Ambiguity','Finiteness','Polymorphism','Recursion'],ans:1,exp:'Finiteness guarantees an algorithm produces an output in bounded steps rather than looping forever.'},
+    {q:'In flowcharts, which symbol typically represents a conditional decision branch?',opts:['Oval','Diamond','Parallelogram','Cylinder'],ans:1,exp:'Diamonds denote boolean branches (True/False) directing control flow.'}
+  ],
+  CS101:[
+    {q:'What is the difference between pass-by-value and pass-by-reference when mutating a parameter inside a function?',opts:['No difference in any language','Pass-by-value modifies a local copy; pass-by-reference mutates the caller’s original variable','Pass-by-reference only works on integers','Pass-by-value causes memory leaks'],ans:1,exp:'Pass-by-value copies the argument onto the stack frame, isolating the caller from reassignment.'},
+    {q:'What happens if a recursive function lacks a reachable base case?',opts:['It returns 0 automatically','It exhausts the call stack, causing a Stack Overflow','The compiler converts it to a for-loop','It runs in O(1) space'],ans:1,exp:'Each recursive call pushes a new stack frame until stack memory is depleted.'},
+    {q:'Which loop guarantees its body executes at least once before checking the condition?',opts:['while loop','do-while loop','for-each loop','infinite generator'],ans:1,exp:'A do-while loop evaluates its continuation condition at the bottom of the loop body.'},
+    {q:'Why are off-by-one errors common when iterating over a zero-indexed array of length N?',opts:['Arrays start at index 1','Valid indices span 0 to N-1, so using `<= N` accesses out-of-bounds memory','Length N is always negative','Compilers ignore loop bounds'],ans:1,exp:'Zero-based indexing means the final element sits at N-1.'}
+  ],
+  CS201:[
+    {q:'What is the worst-case time complexity of searching in a balanced Binary Search Tree (AVL/Red-Black) of N nodes?',opts:['O(1)','O(log N)','O(N)','O(N log N)'],ans:1,exp:'Height balance guarantees tree height stays Θ(log N), bounding search comparisons.'},
+    {q:'Which data structure provides O(1) amortized push/pop at one end and underpins function call stacks?',opts:['Queue','Stack','Min-Heap','Adjacency Matrix'],ans:1,exp:'Stacks follow Last-In, First-Out (LIFO) semantics.'},
+    {q:'In a hash table using separate chaining with load factor α = N/M, what is the expected lookup time with a uniform hash function?',opts:['O(1 + α)','O(N²)','O(log M)','O(M!)'],ans:0,exp:'Expected chain length is α, yielding O(1) average lookup when M scales with N.'},
+    {q:'Which heap property holds for a Min-Heap?',opts:['Every parent key is ≤ its children’s keys','In-order traversal yields sorted elements','All leaves have identical values','Left child is always smaller than right child'],ans:0,exp:'Min-heaps maintain partial ordering where the minimum element always resides at the root.'}
+  ],
+  CS202:[
+    {q:'By De Morgan’s Law, the negation ¬(P ∧ Q) is logically equivalent to:',opts:['¬P ∧ ¬Q','¬P ∨ ¬Q','P → Q','P ↔ Q'],ans:1,exp:'Negating a conjunction flips ∧ to ∨ and negates both operands.'},
+    {q:'How many subsets does a finite set S with |S| = n elements have (the cardinality of its power set)?',opts:['n²','2ⁿ','n!','2n'],ans:1,exp:'Each of the n elements is either included or excluded independently: 2ⁿ subsets.'},
+    {q:'In mathematical induction, proving P(k) → P(k+1) is known as the:',opts:['Base case','Inductive step','Contrapositive','Pigeonhole bound'],ans:1,exp:'Combined with the base case P(0), the inductive step establishes P(n) for all n ≥ 0.'},
+    {q:'If 13 socks are placed into 12 drawers, what guarantees at least one drawer holds ≥ 2 socks?',opts:['Bayes’ Theorem','The Pigeonhole Principle','Euler’s Totient Theorem','Fermat’s Little Theorem'],ans:1,exp:'With n+1 pigeons and n holes, at least one hole must contain multiple pigeons.'}
+  ],
+  CS204:[
+    {q:'Which OOP principle allows a subclass to provide a specific implementation of a method declared in its superclass?',opts:['Encapsulation','Runtime Polymorphism (Method Overriding)','Static Binding','Constructor Chaining'],ans:1,exp:'Dynamic dispatch resolves overridden methods based on the runtime object type.'},
+    {q:'Why should class fields typically be marked `private` with controlled public methods?',opts:['To speed up garbage collection','Encapsulation: protects object invariants and decouples internal representation from callers','To prevent inheritance','To allocate fields on the CPU register'],ans:1,exp:'Encapsulation prevents external code from placing an object into an invalid state.'},
+    {q:'What does the Liskov Substitution Principle (LSP) require?',opts:['Every class must have at least two interfaces','Subtypes must be substitutable for their base types without breaking program correctness','Inheritance depth must exceed 3','All methods must be static'],ans:1,exp:'Behavioral subtyping ensures code written against a base abstraction works reliably with any derived class.'},
+    {q:'Favoring composition ("has-a") over deep inheritance ("is-a") primarily reduces:',opts:['Memory alignment','Tight coupling and fragile base-class bugs','CPU cache hits','File count'],ans:1,exp:'Composition lets behaviors be swapped cleanly at runtime without rigid class hierarchies.'}
+  ],
+  CS205:[
+    {q:'In the JavaScript event loop, which queue has higher priority after the current call stack empties?',opts:['Macrotask queue (setTimeout)','Microtask queue (Promise.then / queueMicrotask)','Animation frame callbacks','Network socket polling'],ans:1,exp:'All queued microtasks drain completely before the event loop picks the next macrotask.'},
+    {q:'What is a closure in JavaScript?',opts:['A syntax error when braces mismatch','A function bundled together with references to its lexical outer scope even after the outer function returns','A way to freeze objects','A private CSS selector'],ans:1,exp:'Closures retain access to variables in their enclosing lexical environment.'},
+    {q:'Why is event delegation on a parent container efficient for dynamic lists?',opts:['It disables event bubbling','A single listener handles bubbled events for current and future child elements, saving memory','It bypasses the DOM entirely','It forces synchronous layout'],ans:1,exp:'Event bubbling lets one parent handler inspect `event.target` instead of binding N child listeners.'},
+    {q:'What does `Promise.all([p1, p2, p3])` do if `p2` rejects?',opts:['Waits for p1 and p3 before resolving partial results','Immediately rejects with p2’s rejection reason','Retries p2 three times','Converts the rejection to null'],ans:1,exp:'`Promise.all` fails fast on the first rejected promise (use `Promise.allSettled` to wait for all outcomes).' }
+  ],
+  CS301:[
+    {q:'Which algorithmic paradigm solves optimization problems by caching results of overlapping subproblems?',opts:['Divide and Conquer','Dynamic Programming','Randomized Walk','Brute-Force Backtracking'],ans:1,exp:'Dynamic Programming combines optimal substructure with memoization/tabulation of overlapping subproblems.'},
+    {q:'What is the time complexity of Dijkstra’s shortest-path algorithm using a binary min-heap on a graph with V vertices and E edges?',opts:['O(V²)','O((V + E) log V)','O(V · E)','O(E log E²)'],ans:1,exp:'Each vertex extract-min and edge decrease-key takes O(log V) time.'},
+    {q:'Why does Dijkstra’s algorithm fail on graphs with negative-weight edges?',opts:['Min-heaps cannot store negative numbers','Greedy finality assumes adding edges never decreases path cost, which negative edges violate','Graphs become disconnected','BFS is required instead'],ans:1,exp:'A previously finalized vertex could later receive a shorter path via a negative edge (use Bellman-Ford instead).'},
+    {q:'Which recurrence relation describes Merge Sort, solving to Θ(n log n) via the Master Theorem?',opts:['T(n) = T(n-1) + O(1)','T(n) = 2T(n/2) + O(n)','T(n) = T(n/2) + O(1)','T(n) = 4T(n/2) + O(n)'],ans:1,exp:'Splitting into two halves and merging in linear time yields T(n) = 2T(n/2) + Θ(n).' }
+  ],
+  CS302:[
+    {q:'Which ACID property guarantees that committed transaction changes survive power loss or system crashes?',opts:['Atomicity','Consistency','Isolation','Durability'],ans:3,exp:'Durability ensures committed records are flushed to non-volatile storage (e.g., via Write-Ahead Logging).'},
+    {q:'A table in 2NF has no partial dependencies, and eliminating transitive non-key dependencies achieves:',opts:['1NF','Third Normal Form (3NF)','Denormalized Star Schema','Boyce-Codd failure'],ans:1,exp:'3NF removes transitive dependencies where non-prime attributes depend on other non-prime attributes.'},
+    {q:'What anomaly occurs when Transaction T2 reads uncommitted data written by Transaction T1, which later rolls back?',opts:['Phantom Read','Dirty Read','Lost Update','Deadlock'],ans:1,exp:'Dirty reads occur under Read Uncommitted isolation when uncommitted changes are visible to concurrent transactions.'},
+    {q:'Why do relational databases favor B+ Trees over standard Binary Search Trees for disk-based indexes?',opts:['B+ Trees use less RAM','High branching factor packs hundreds of keys per disk page, keeping tree height (3–4 levels) and disk I/Os minimal','B+ Trees do not require sorting','BSTs cannot store strings'],ans:1,exp:'High fan-out aligns node size with OS/storage block sizes and links leaf nodes for fast range scans.'}
+  ],
+  CS305:[
+    {q:'In Express.js middleware `(req, res, next) => {}`, what happens if you neither send a response nor call `next()`?',opts:['Express auto-returns 200 OK','The HTTP request hangs until the client or load balancer times out','Node crashes immediately','It skips to error middleware'],ans:1,exp:'Every middleware must either terminate the response cycle or delegate control via `next()`.'},
+    {q:'Which HTTP method is designed to be idempotent for replacing an entire resource at a known URI?',opts:['POST','PUT','PATCH','CONNECT'],ans:1,exp:'Repeating an identical PUT request yields the same server state, whereas POST is non-idempotent.'},
+    {q:'Why should database connection pools be reused across requests rather than opening a new TCP/TLS connection per request?',opts:['Pools bypass authentication','TCP handshake, TLS negotiation, and DB process/thread allocation add tens of milliseconds of latency per query','SQL only works over pooled sockets','Node forbids single connections'],ans:1,exp:'Connection pooling amortizes handshake overhead and caps concurrent database connections.'},
+    {q:'How does `stream.pipeline()` improve file downloads over reading an entire 2GB file with `fs.readFile`?',opts:['It compresses files automatically','It streams chunks with backpressure handling, keeping memory usage constant (~64KB) instead of buffering 2GB in RAM','It caches files in DNS','It runs on the GPU'],ans:1,exp:'Streams process data incrementally and respect downstream consumer speed via backpressure.'}
+  ],
+  CS308:[
+    {q:'What is the purpose of L1 regularization (Lasso) in linear models?',opts:['Increases variance','Encourages sparsity by driving weak feature weights to exactly zero, performing embedded feature selection','Prevents gradient descent from converging','Normalizes target labels'],ans:1,exp:'The L1 penalty diamond geometry intersects axes at sparse solutions.'},
+    {q:'In k-Fold Cross-Validation with k = 5, how many times is the model trained and evaluated?',opts:['1 time','5 times, each using 4 folds for training and 1 distinct fold for validation','25 times','Only on the test set'],ans:1,exp:'Each fold serves once as validation while the remaining k-1 folds train the model.'},
+    {q:'Which algorithm constructs an ensemble of decision trees sequentially, where each tree fits the residual errors of prior trees?',opts:['k-Means Clustering','Gradient Boosted Decision Trees (XGBoost / LightGBM)','Naive Bayes','DBSCAN'],ans:1,exp:'Gradient boosting iteratively minimizes loss via functional gradient descent across weak tree learners.'},
+    {q:'What does the bias-variance tradeoff state as model complexity increases?',opts:['Both bias and variance decrease monotonically','Bias decreases (better fit to training data) while variance increases (higher sensitivity to training noise)','Variance drops to zero','Training error increases'],ans:1,exp:'Optimal generalization balances underfitting (high bias) against overfitting (high variance).' }
+  ],
+  CS311:[
+    {q:'Why is ECB (Electronic Codebook) block cipher mode insecure for encrypting structured data like images?',opts:['It uses a 16-bit key','Identical plaintext blocks encrypt to identical ciphertext blocks, leaking visual and structural patterns','It requires an Initialization Vector','It cannot decrypt data'],ans:1,exp:'Deterministic block mapping preserves patterns; authenticated modes like AES-GCM use nonces to randomize ciphertext.'},
+    {q:'In RSA, the security of key generation relies on the computational hardness of:',opts:['Discrete logarithm over binary fields','Factoring the product of two large prime numbers (n = p·q)','Sorting 256-bit integers','Matrix multiplication'],ans:1,exp:'Deriving the private exponent d from public (n, e) requires computing φ(n) = (p-1)(q-1), which is equivalent to factoring n.'},
+    {q:'What security property does AES-GCM provide that unauthenticated AES-CBC lacks?',opts:['Faster key schedule','Authenticated Encryption with Associated Data (AEAD), detecting any ciphertext tampering via an authentication tag','Asymmetric key exchange','Infinite key length'],ans:1,exp:'AES-GCM combines CTR encryption with GMAC integrity verification, thwarting padding-oracle and bit-flipping attacks.'},
+    {q:'Collision resistance in a cryptographic hash function H means it is computationally infeasible to find:',opts:['Any input x such that H(x) = y','Any two distinct inputs x₁ ≠ x₂ such that H(x₁) = H(x₂)','The length of x','A prime hash output'],ans:1,exp:'Collision resistance prevents attackers from substituting a malicious file with the same digest as a benign one.'}
+  ],
+  MA101:[
+    {q:'When is an n×n square matrix A invertible (non-singular)?',opts:['When its trace equals 0','When det(A) ≠ 0 and its columns are linearly independent','When all entries are positive','Only when A is symmetric'],ans:1,exp:'A non-zero determinant guarantees full rank n and a unique inverse A⁻¹.'},
+    {q:'If v is an eigenvector of matrix A with eigenvalue λ, which equation holds?',opts:['Av = λv','A + v = λI','vᵀA = 0','det(A) = λ'],ans:0,exp:'Applying linear transformation A scales eigenvector v by scalar factor λ without changing its direction.'},
+    {q:'By the Chain Rule, what is the derivative d/dx [sin(x²)]?',opts:['cos(x²)','2x · cos(x²)','2x · sin(x²)','-cos(2x)'],ans:1,exp:'Multiply the outer derivative cos(x²) by the inner derivative d/dx(x²) = 2x.'},
+    {q:'What is the geometric meaning of the gradient vector ∇f(x, y) of a differentiable scalar field?',opts:['Direction of zero change','Direction of steepest ascent, perpendicular to level curves','Area under the surface','Second partial derivative'],ans:1,exp:'The gradient points in the direction of maximum directional derivative.'}
+  ],
+  MA201:[
+    {q:'According to Bayes’ Theorem, P(A|B) equals:',opts:['P(A) · P(B)','[P(B|A) · P(A)] / P(B)','P(A ∪ B) - P(B)','P(B|A) + P(A)'],ans:1,exp:'Bayes’ Theorem updates prior probability P(A) with likelihood P(B|A) normalized by evidence P(B).'},
+    {q:'As sample size n grows large, the Central Limit Theorem states that the sampling distribution of the sample mean approaches:',opts:['A uniform distribution','A Normal distribution regardless of the population’s underlying shape (given finite variance)','An exponential decay','A Bernoulli trial'],ans:1,exp:'CLT justifies normal approximations and confidence intervals for sample averages.'},
+    {q:'If two random variables X and Y are independent, what is Cov(X, Y)?',opts:['1','0','Var(X) + Var(Y)','-1'],ans:1,exp:'Independence implies E[XY] = E[X]E[Y], making covariance zero (note: the converse is not always true).'},
+    {q:'Which probability distribution models the number of rare independent events occurring in a fixed time interval at average rate λ?',opts:['Binomial Distribution','Poisson Distribution','Beta Distribution','Cauchy Distribution'],ans:1,exp:'Poisson(λ) models count arrivals such as server requests or radioactive decays per unit time.'}
+  ]
+};
+
+function getCourseQuiz(c){
+  if(COURSE_QUIZZES[c.code]){
+    return{
+      code:c.code,
+      title:`${c.code}: ${c.title}`,
+      subtitle:`Core competency & module verification (${c.difficulty} · ${c.credits} cr)`,
+      questions:COURSE_QUIZZES[c.code]
+    };
+  }
+  const prereqText=c.prerequisites.length?c.prerequisites.join(' and '):'foundational engineering first principles';
+  return{
+    code:c.code,
+    title:`${c.code}: ${c.title}`,
+    subtitle:`Synthesized module mastery check (${c.difficulty} · ${c.credits} cr)`,
+    questions:[
+      {
+        q:`In "${c.title}" (${c.code}), which prerequisite knowledge directly underpins early module foundations?`,
+        opts:[
+          'Unstructured trial-and-error without formal specification',
+          `Core analytical models from ${prereqText}`,
+          'Deprecated legacy hardware interrupts exclusively',
+          'Purely cosmetic UI typography rules'
+        ],
+        ans:1,
+        exp:`${c.code} builds directly upon ${prereqText} to establish rigorous models in Module 1 (${c.modules[0]}).`
+      },
+      {
+        q:`During Module 3 (${c.modules[2]}) of ${c.title}, what is the primary engineering objective?`,
+        opts:[
+          'Memorizing definitions without empirical validation',
+          `Translating theoretical ${c.difficulty.toLowerCase()}-level models into testable, reproducible lab artifacts`,
+          'Skipping edge-case verification to reduce build times',
+          'Eliminating documentation across team deliverables'
+        ],
+        ans:1,
+        exp:'Applied labs bridge formal concepts with hands-on implementation, benchmarking, and edge-case testing.'
+      },
+      {
+        q:`Which approach best demonstrates mastery in the final milestone (${c.modules[3]}) of ${c.title}?`,
+        opts:[
+          'Hardcoding single-input outputs to pass smoke checks',
+          'Designing a modular solution with clear complexity/tradeoff analysis and verified test coverage',
+          'Copying boilerplate without profiling bottlenecks',
+          'Ignoring failure modes under boundary conditions'
+        ],
+        ans:1,
+        exp:'Capstone assessments evaluate architectural tradeoffs, robustness under edge cases, and clear technical articulation.'
+      },
+      {
+        q:`How does completing ${c.code} (${c.credits} credits) advance your broader academic roadmap?`,
+        opts:[
+          'It resets prior completed semester credits',
+          `It satisfies ${c.difficulty.toLowerCase()}-tier domain requirements and unlocks downstream specialization courses`,
+          'It disables prerequisite checks for unrelated branches',
+          'It converts all future courses to audit-only'
+        ],
+        ans:1,
+        exp:`Earning mastery in ${c.code} validates ${c.credits} credits and satisfies prerequisite edges in your dependency DAG.`
+      }
+    ]
+  };
+}
+
+/* ---------- KAHN'S TOPOLOGICAL SORT & PLANNER ---------- */
+function kahn(codes,pre){
+  const set=new Set(codes),deg={},adj={};
+  codes.forEach(c=>{deg[c]=0;adj[c]=[]});
+  codes.forEach(c=>pre(c).filter(p=>set.has(p)).forEach(p=>{adj[p].push(c);deg[c]++}));
+  const q=codes.filter(c=>!deg[c]),order=[];
+  while(q.length){const n=q.shift();order.push(n);adj[n].forEach(m=>{if(--deg[m]===0)q.push(m)})}
+  return{order,adj,cycle:codes.filter(c=>!order.includes(c))};
+}
+
+function buildPlan(profile,extras,customCourses,tmp={}){
+  const all=[...BASE_COURSES,...customCourses];
+  const by=Object.fromEntries(all.map(c=>[c.code,c]));
+  const zero=profile.coding==='Zero';
+  const pre=c=>[...(by[c]?.prerequisites||[]),...(zero&&c==='CS101'?['CS100']:[]),...(tmp[c]||[])];
+  const br=BR[profile.branch];
+  const want=new Set(all.filter(c=>c.tags.includes('X')||c.tags.includes(br)||c.tags.includes(profile.path)||(zero&&c.tags==='Z')||c.isCustom).map(c=>c.code));
+  extras.forEach(e=>{if(by[e])want.add(e)});
+  const stack=[...want];
+  while(stack.length){
+    pre(stack.pop()).forEach(p=>{if(by[p]&&!want.has(p)){want.add(p);stack.push(p)}});
+  }
+  const codes=[...want],k=kahn(codes,pre);
+  if(k.cycle.length)return{error:true,cycle:k.cycle,by,all};
+  const h={};[...k.order].reverse().forEach(c=>{h[c]=1+Math.max(0,...k.adj[c].map(m=>h[m]))});
+  const total=codes.reduce((s,c)=>s+by[c].credits,0),cap=Math.ceil(total/4)+3;
+  const sem={},sems=[[],[],[],[]],left=new Set(codes);
+
+  for(const cc of customCourses){
+    if(want.has(cc.code)&&cc.prefSem>=1&&cc.prefSem<=4){
+      const s=cc.prefSem-1;
+      if(pre(cc.code).every(p=>!want.has(p))){
+        sem[cc.code]=s;sems[s].push(cc.code);left.delete(cc.code);
+      }
+    }
+  }
+
+  for(let s=0;s<4;s++){
+    let used=sems[s].reduce((a,c)=>a+by[c].credits,0);
+    const ready=[...left]
+      .filter(c=>pre(c).every(p=>!want.has(p)||(sem[p]!==undefined&&sem[p]<s)))
+      .sort((a,b)=>(b==='CS100')-(a==='CS100')||((by[a].prefSem===s+1)?-1:0)-((by[b].prefSem===s+1)?-1:0)||h[b]-h[a]||(a<b?-1:1));
+    for(const c of ready){
+      if(s<3&&used+by[c].credits>cap)continue;
+      sem[c]=s;sems[s].push(c);used+=by[c].credits;left.delete(c);
+    }
+  }
+  const overflow=[...left];overflow.forEach(c=>sem[c]=4);
+  return{codes,sems,sem,overflow,order:k.order,pre,zero,by,all};
+}
+
+/* ---------- REUSABLE UI COMPONENTS ---------- */
+const Ring=({pct,size=98,label,sub,id,color='#818cf8',textOverride})=>{
+  const r=41,C=2*Math.PI*r,clamped=Math.max(0,Math.min(100,pct||0));
+  return <div className="flex flex-col items-center">
+    <svg width={size} height={size} viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={color}/>
+          <stop offset="1" stopColor="#34d399"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--bd)" strokeWidth="8.5"/>
+      <circle className="ring" cx="50" cy="50" r={r} fill="none" stroke={`url(#${id})`} strokeWidth="8.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C*(1-clamped/100)} transform="rotate(-90 50 50)"/>
+      <text x="50" y="55" textAnchor="middle" fontSize="19" fontWeight="800" fill="var(--tx)">{textOverride??`${Math.round(clamped)}%`}</text>
+    </svg>
+    <div className="text-xs font-bold mt-1">{label}</div>
+    <div className="text-[11px] t-mut">{sub}</div>
+  </div>;
+};
+
+const SB={completed:['Completed','check'],enrolled:['In Progress','clock'],unlocked:['Ready','unlock'],locked:['Locked','lock']};
+const Badge=({st,shimmer})=><span className={`badge ${shimmer?'shimmer':''}`} style={{color:'var(--ac)'}}><Icon n={SB[st][1]} s={11}/>{SB[st][0]}</span>;
+
+function CourseCard({c,st,miss,enr,grade,hasNote,quizScore,fresh,i,onEnroll,onToggle,onDrop,onGrade,onInspect,onTakeQuiz,extra,onRemove}){
+  const m=enr||[],n=m.filter(Boolean).length;
+  const verified=quizScore&&quizScore.pct>=75;
+  return <div className={`cc st-${st} up ${fresh?'pop':''}`} style={{animationDelay:Math.min(i*45,350)+'ms'}} title={st==='locked'?'Missing prerequisites: '+miss.join(', '):''}>
+    <div className="flex items-start justify-between gap-2">
+      <div className="cursor-pointer group flex-1" onClick={()=>onInspect(c.code)}>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="mono text-[11px] font-bold tracking-tight" style={{color:'var(--ac)'}}>{c.code}</span>
+          <span className="text-[11px] t-mut">· {c.credits} cr</span>
+          {hasNote&&<span className="text-[10px] t-cyan" title="Has saved study notes">📝</span>}
+          {verified&&<span className="badge t-em" title={`Verified Mastery (${quizScore.pct}%)`}><Icon n="award" s={10}/>Verified</span>}
+        </div>
+        <div className="text-[13.5px] font-bold leading-snug group-hover:underline mt-0.5">{c.title}</div>
+      </div>
+      <div className="flex flex-col items-end gap-1">
+        <Badge st={st} shimmer={st==='completed'||st==='unlocked'}/>
+        <div className="flex gap-1">
+          <button className="btn btn-xs" onClick={()=>onTakeQuiz(c.code)} title="Take module mastery quiz"><Icon n="award" s={11}/>Quiz</button>
+          <button className="btn btn-xs" onClick={()=>onInspect(c.code)} title="Inspect syllabus & notes"><Icon n="info" s={11}/>Details</button>
+        </div>
+      </div>
+    </div>
+
+    <div className="flex flex-wrap items-center gap-1 mt-2 text-[10px]">
+      <span className="badge t-mut">{c.difficulty}</span>
+      {c.prerequisites.map(p=><span key={p} className="badge t-mut mono">↳ {p}</span>)}
+      {extra&&<span className="badge t-ind">Elective</span>}
+      {c.isCustom&&<span className="badge t-cyan">Custom</span>}
+    </div>
+
+    {st==='locked'&&<div className="mt-2 text-[11px] t-rose flex items-center gap-1 font-medium"><Icon n="lock" s={12}/>Requires {miss.join(', ')}</div>}
+
+    {st==='unlocked'&&<div className="mt-2.5 flex items-center gap-2">
+      <button className="btn btn-a btn-xs" onClick={()=>onEnroll(c.code)}><Icon n="spark" s={12}/>Enroll Now</button>
+    </div>}
+
+    {(st==='enrolled'||st==='completed')&&<div className="mt-2.5 pt-2 border-t" style={{borderColor:'var(--bd)'}}>
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <div className="bar flex-1"><i style={{width:n*25+'%'}}/></div>
+        <select
+          aria-label="Course grade"
+          value={grade??''}
+          onChange={e=>onGrade(c.code,e.target.value===''?null:+e.target.value)}
+          className="inp py-0.5 px-1.5 text-[11px] font-bold mono"
+          style={{width:'auto',borderRadius:'7px'}}
+        >
+          <option value="">Grade…</option>
+          {GRADES.map(g=><option key={g.pts} value={g.pts}>{g.label}</option>)}
+        </select>
+      </div>
+      <div className="grid gap-1">
+        {c.modules.map((mo,k)=><label key={k} className="flex items-center gap-2 text-xs cursor-pointer select-none" onClick={e=>{e.preventDefault();onToggle(c.code,k)}}>
+          <span className={'chk '+(m[k]?'on':'')}>{m[k]&&<Icon n="check" s={11}/>}</span>
+          <span className={m[k]?'t-mut line-through':''}>M{k+1}: {mo}</span>
+        </label>)}
+      </div>
+      {st==='enrolled'&&<button className="text-[11px] t-mut hover:underline mt-2" onClick={()=>onDrop(c.code)}>Unenroll</button>}
+    </div>}
+
+    {extra&&st!=='enrolled'&&st!=='completed'&&<button className="text-[11px] t-rose hover:underline mt-1.5 block" onClick={()=>onRemove(c.code)}>Remove elective</button>}
+  </div>;
+}
+
+/* ---------- 1. COURSE INSPECTOR SLIDE-OVER DRAWER ---------- */
+function CourseInspector({code,P,status,missing,enr,grade,note,quizScore,onSaveNote,onEnroll,onDrop,onToggle,onGrade,onClose,onSelectCourse,onTakeQuiz}){
+  if(!code||!P.by[code])return null;
+  const c=P.by[code];
+  const st=status(code);
+  const syl=getSyllabus(c);
+  const [draft,setDraft]=useState(note||'');
+  useEffect(()=>{setDraft(note||'')},[code,note]);
+
+  const upstream=P.pre(code).filter(p=>P.by[p]);
+  const downstream=P.codes.filter(x=>P.pre(x).includes(code));
+  const passed=quizScore&&quizScore.pct>=75;
+
+  const simulateComplete=()=>{
+    if(st==='locked')return;
+    if(st==='completed'){
+      onDrop(code);
+    }else{
+      onToggle(code,-1);
+    }
+  };
+
+  return <>
+    <div className="drawer-backdrop" onClick={onClose}/>
+    <aside className={`drawer-panel p-5 md:p-6 st-${st}`}>
+      <div className="flex items-start justify-between gap-3 pb-4 border-b" style={{borderColor:'var(--bd)'}}>
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="mono text-xs font-bold px-2 py-0.5 rounded-md" style={{background:'color-mix(in srgb,var(--ind) 20%,transparent)',color:'var(--ind)'}}>{c.code}</span>
+            <span className="badge t-mut">{c.credits} Credits</span>
+            <span className="badge t-am">{c.difficulty}</span>
+            <span className="badge t-cyan">Sem {(P.sem[code]??0)+1}</span>
+            {passed&&<span className="badge t-em"><Icon n="award" s={11}/>Verified ({quizScore.pct}%)</span>}
+          </div>
+          <h2 className="text-xl font-extrabold mt-2 leading-tight">{c.title}</h2>
+        </div>
+        <button className="btn" onClick={onClose} aria-label="Close inspector"><Icon n="x" s={16}/></button>
+      </div>
+
+      {/* Quick Action Bar */}
+      <div className="flex flex-wrap items-center gap-2 my-4">
+        <button className="btn btn-p" onClick={()=>{onClose();onTakeQuiz(code)}}><Icon n="award" s={14}/>{quizScore?`Retake Quiz (Best: ${quizScore.pct}%)`:'Take Mastery Quiz'}</button>
+        {st==='unlocked'&&<button className="btn btn-a" onClick={()=>onEnroll(code)}><Icon n="spark" s={14}/>Enroll</button>}
+        {(st==='unlocked'||st==='enrolled')&&<button className="btn btn-em" onClick={simulateComplete}><Icon n="check" s={14}/>Complete Modules</button>}
+        {st==='completed'&&<button className="btn" onClick={simulateComplete}><Icon n="reset" s={14}/>Reset</button>}
+      </div>
+      {st==='locked'&&<div className="text-xs t-rose font-semibold flex items-center gap-1 mb-3"><Icon n="lock" s={14}/>Locked — complete {missing(code).join(', ')} first</div>}
+
+      {/* Competency Verification Status */}
+      <div className="card p-3.5 mb-4 flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-wider t-ind">Competency Assessment</div>
+          <div className="text-xs t-mut mt-0.5">
+            {quizScore
+              ? `Best score: ${quizScore.score}/${quizScore.total} (${quizScore.pct}%) · ${passed?'Verified Mastery Achieved':'75% required for badge'}`
+              : '4-question module check available · Score ≥75% for Verified badge'}
+          </div>
+        </div>
+        <button className="btn btn-xs btn-p shrink-0" onClick={()=>{onClose();onTakeQuiz(code)}}>Launch</button>
+      </div>
+
+      {/* Syllabus Overview */}
+      <div className="card p-4 mb-4">
+        <div className="text-xs font-bold uppercase tracking-wider t-ind mb-1.5">Course Description</div>
+        <p className="text-xs leading-relaxed t-mut">{syl.desc}</p>
+        <div className="text-xs font-bold uppercase tracking-wider t-ind mt-3 mb-1.5">Learning Outcomes</div>
+        <ul className="text-xs space-y-1.5 pl-4 list-disc">
+          {syl.outcomes.map((o,idx)=><li key={idx}>{o}</li>)}
+        </ul>
+      </div>
+
+      {/* Weekly Hours & Career Alignment */}
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="card p-3.5">
+          <div className="text-[11px] font-bold t-mut uppercase mb-2 flex items-center gap-1"><Icon n="clock" s={13}/>Weekly Effort ({syl.totalHrs}h)</div>
+          <div className="space-y-1.5 text-xs">
+            {syl.breakdown.map(b=><div key={b.label} className="flex justify-between"><span className="t-mut">{b.label}</span><span className="font-bold mono">{b.hrs}h</span></div>)}
+          </div>
+        </div>
+        <div className="card p-3.5">
+          <div className="text-[11px] font-bold t-mut uppercase mb-2 flex items-center gap-1"><Icon n="award" s={13}/>Pathway Relevance</div>
+          <div className="flex flex-wrap gap-1">
+            {c.careerTags.length?c.careerTags.map(t=><span key={t} className="badge t-em">{t}</span>):<span className="badge t-ind">Core Foundation</span>}
+          </div>
+          {(st==='enrolled'||st==='completed')&&<div className="mt-3">
+            <div className="text-[10px] t-mut mb-1">Target / Earned Grade</div>
+            <select value={grade??''} onChange={e=>onGrade(code,e.target.value===''?null:+e.target.value)} className="inp py-1 text-xs font-bold mono">
+              <option value="">Select Grade…</option>
+              {GRADES.map(g=><option key={g.pts} value={g.pts}>{g.label} — {g.desc}</option>)}
+            </select>
+          </div>}
+        </div>
+      </div>
+
+      {/* Prerequisite & Unlock Chain */}
+      <div className="card p-4 mb-4">
+        <div className="text-xs font-bold uppercase tracking-wider t-mut mb-2">Dependency Chain</div>
+        <div className="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <div className="font-semibold mb-1.5 t-ind">Upstream Prerequisites ({upstream.length})</div>
+            {upstream.length?upstream.map(u=><button key={u} onClick={()=>onSelectCourse(u)} className="w-full text-left p-2 rounded-lg mb-1 flex items-center justify-between border hover:border-indigo-400" style={{borderColor:'var(--bd)',background:'var(--inp)'}}>
+              <span className="mono font-bold">{u}</span>
+              <span className="text-[10px]">{SB[status(u)][0]}</span>
+            </button>):<div className="t-mut italic">None (Entry course)</div>}
+          </div>
+          <div>
+            <div className="font-semibold mb-1.5 t-am">Downstream Unlocks ({downstream.length})</div>
+            {downstream.length?downstream.map(d=><button key={d} onClick={()=>onSelectCourse(d)} className="w-full text-left p-2 rounded-lg mb-1 flex items-center justify-between border hover:border-amber-400" style={{borderColor:'var(--bd)',background:'var(--inp)'}}>
+              <span className="mono font-bold">{d}</span>
+              <span className="text-[10px] t-mut">Sem {(P.sem[d]??0)+1}</span>
+            </button>):<div className="t-mut italic">Terminal / Capstone</div>}
+          </div>
+        </div>
+      </div>
+
+      {/* Personal Course Scratchpad */}
+      <div className="card p-4">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-bold uppercase tracking-wider t-cyan">📝 Personal Notes & Study Links</span>
+          <span className="text-[10px] t-mut">Auto-saved locally</span>
+        </div>
+        <textarea
+          rows={4}
+          className="inp text-xs leading-relaxed"
+          placeholder="Paste lecture links, textbook chapters, exam dates, or project ideas for this course..."
+          value={draft}
+          onChange={e=>{setDraft(e.target.value);onSaveNote(code,e.target.value)}}
+        />
+      </div>
+    </aside>
+  </>;
+}
+
+/* ---------- 2. GPA & WHAT-IF SIMULATOR PANEL ---------- */
+function GpaSimulator({P,grades,onGrade,onBulkSim}){
+  const [targetCgpa,setTargetCgpa]=useState(8.8);
+  const [simGrade,setSimGrade]=useState(9);
+
+  const gradedCodes=P.codes.filter(c=>grades[c]!=null);
+  const ungradedCodes=P.codes.filter(c=>grades[c]==null);
+  const earnedPts=gradedCodes.reduce((s,c)=>s+grades[c]*P.by[c].credits,0);
+  const earnedCr=gradedCodes.reduce((s,c)=>s+P.by[c].credits,0);
+  const currentCgpa=earnedCr?(earnedPts/earnedCr):0;
+
+  const remCr=ungradedCodes.reduce((s,c)=>s+P.by[c].credits,0);
+  const totCr=earnedCr+remCr;
+  const projectedCgpa=totCr?((earnedPts+remCr*simGrade)/totCr):0;
+  const requiredAvg=remCr>0?((targetCgpa*totCr - earnedPts)/remCr):null;
+
+  return <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+    <div className="card p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 className="text-base font-extrabold">Semester-by-Semester Grade Planner</h3>
+          <p className="text-xs t-mut">Assign expected or earned grades to compute live SGPA and cumulative CGPA.</p>
+        </div>
+        <div className="flex gap-2">
+          <button className="btn btn-xs" onClick={()=>onBulkSim(9)}>Fill Ungraded with A (9.0)</button>
+          <button className="btn btn-xs" onClick={()=>onBulkSim(null)}>Clear All Grades</button>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {[0,1,2,3].map(s=>{
+          const scodes=P.sems[s];
+          const sGraded=scodes.filter(c=>grades[c]!=null);
+          const sCr=sGraded.reduce((a,c)=>a+P.by[c].credits,0);
+          const sgpa=sCr?(sGraded.reduce((a,c)=>a+grades[c]*P.by[c].credits,0)/sCr).toFixed(2):'—';
+          return <div key={s} className="p-3.5 rounded-2xl border" style={{borderColor:'var(--bd)',background:'var(--inp)'}}>
+            <div className="flex items-center justify-between mb-2.5 pb-2 border-b" style={{borderColor:'var(--bd)'}}>
+              <span className="font-bold text-sm">Semester {s+1}</span>
+              <span className="badge t-em mono">SGPA: {sgpa}</span>
+            </div>
+            <div className="space-y-2">
+              {scodes.map(code=><div key={code} className="flex items-center justify-between gap-2 text-xs">
+                <div className="truncate">
+                  <span className="mono font-bold t-ind mr-1.5">{code}</span>
+                  <span>{P.by[code].title}</span>
+                </div>
+                <select value={grades[code]??''} onChange={e=>onGrade(code,e.target.value===''?null:+e.target.value)} className="inp py-1 px-2 text-xs mono font-bold" style={{width:96}}>
+                  <option value="">—</option>
+                  {GRADES.map(g=><option key={g.pts} value={g.pts}>{g.label}</option>)}
+                </select>
+              </div>)}
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+
+    <div className="grid gap-4 content-start">
+      <div className="card p-4">
+        <div className="text-xs font-bold uppercase tracking-wider t-ind mb-3">What-If CGPA Projection</div>
+        <div className="flex justify-around mb-4">
+          <Ring id="gpa1" pct={currentCgpa*10} textOverride={earnedCr?currentCgpa.toFixed(2):'0.00'} label="Current CGPA" sub={`${earnedCr} graded cr`} color="#34d399"/>
+          <Ring id="gpa2" pct={projectedCgpa*10} textOverride={projectedCgpa.toFixed(2)} label="Projected CGPA" sub={`@ ${simGrade} avg rem`} color="#818cf8"/>
+        </div>
+        <label className="block text-xs font-semibold mb-1">Assumed Grade Point for Remaining ({remCr} cr): <span className="mono t-ind font-bold">{simGrade}</span></label>
+        <input type="range" min="6" max="10" step="0.5" value={simGrade} onChange={e=>setSimGrade(+e.target.value)} className="w-full accent-indigo-500 mb-3"/>
+      </div>
+
+      <div className="card p-4">
+        <div className="text-xs font-bold uppercase tracking-wider t-am mb-2">Target CGPA Calculator</div>
+        <label className="block text-xs t-mut mb-1">Desired Graduation CGPA: <b className="t-tx mono">{targetCgpa.toFixed(2)}</b></label>
+        <input type="range" min="6.5" max="10" step="0.1" value={targetCgpa} onChange={e=>setTargetCgpa(+e.target.value)} className="w-full accent-amber-400 mb-3"/>
+        {remCr===0?<div className="text-xs t-em font-semibold">All courses graded! Final CGPA: {currentCgpa.toFixed(2)}</div>:
+          requiredAvg>10?<div className="text-xs t-rose font-semibold">Requires {requiredAvg.toFixed(2)} avg on remaining {remCr} cr (exceeds 10.0 max).</div>:
+          requiredAvg<=0?<div className="text-xs t-em font-semibold">Target already secured even with minimum passing grades!</div>:
+          <div className="text-xs leading-relaxed">You need an average of <b className="mono t-am text-sm">{requiredAvg.toFixed(2)}</b> grade points across your remaining <b>{remCr} credits</b> to graduate with a <b>{targetCgpa.toFixed(2)}</b> CGPA.</div>
+        }
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- 3. FOCUS POMODORO TIMER & STREAK WIDGET ---------- */
+function FocusWidget({enrolledCodes,by,studyStats,onCompleteSession}){
+  const [mins,setMins]=useState(25);
+  const [secsLeft,setSecsLeft]=useState(25*60);
+  const [running,setRunning]=useState(false);
+  const [activeCourse,setActiveCourse]=useState(enrolledCodes[0]||'');
+
+  useEffect(()=>{
+    if(!activeCourse&&enrolledCodes.length)setActiveCourse(enrolledCodes[0]);
+  },[enrolledCodes,activeCourse]);
+
+  useEffect(()=>{
+    if(!running)return;
+    const id=setInterval(()=>{
+      setSecsLeft(s=>{
+        if(s<=1){
+          setRunning(false);
+          onCompleteSession(activeCourse,mins);
+          return mins*60;
+        }
+        return s-1;
+      });
+    },1000);
+    return()=>clearInterval(id);
+  },[running,mins,activeCourse,onCompleteSession]);
+
+  const switchPreset=m=>{setRunning(false);setMins(m);setSecsLeft(m*60)};
+  const mm=String(Math.floor(secsLeft/60)).padStart(2,'0');
+  const ss=String(secsLeft%60).padStart(2,'0');
+
+  return <div className="card p-4 up" style={{animationDelay:'120ms'}}>
+    <div className="flex items-center justify-between mb-2">
+      <div className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 t-am">
+        <Icon n="flame" s={15}/>Focus Timer & Streak
+      </div>
+      <span className="badge t-am mono">{studyStats.streak||0}d streak · {studyStats.sessions||0}x</span>
+    </div>
+
+    <div className="flex items-center justify-between gap-2 my-2.5 p-2.5 rounded-xl border" style={{borderColor:'var(--bd)',background:'var(--inp)'}}>
+      <div className="mono text-2xl font-extrabold tracking-tight">{mm}:{ss}</div>
+      <div className="flex gap-1.5">
+        <button className={`btn btn-xs ${running?'btn-a':'btn-p'}`} onClick={()=>setRunning(!running)}>
+          <Icon n={running?'pause':'play'} s={12}/>{running?'Pause':'Start'}
+        </button>
+        <button className="btn btn-xs" onClick={()=>switchPreset(mins)} title="Reset timer"><Icon n="reset" s={12}/></button>
+      </div>
+    </div>
+
+    <div className="flex items-center justify-between gap-1.5 mb-2">
+      {[15,25,50].map(p=><button key={p} onClick={()=>switchPreset(p)} className={`btn btn-xs flex-1 ${mins===p?'btn-p':''}`}>{p}m</button>)}
+    </div>
+
+    <select value={activeCourse} onChange={e=>setActiveCourse(e.target.value)} className="inp py-1 px-2 text-xs">
+      {enrolledCodes.length?enrolledCodes.map(c=><option key={c} value={c}>Focus: {c} — {by[c]?.title}</option>):<option value="">General Study Session</option>}
+    </select>
+  </div>;
+}
+
+/* ---------- 4. SKILL & READINESS TESTS SUITE ---------- */
+function SkillTestsSuite({profile,P,status,missing,testScores,onSaveScore,onAutoCompleteCourse,activeExam,setActiveExam,toast}){
+  const [timedMode,setTimedMode]=useState(false);
+  const [viewMode,setViewMode]=useState('step'); // 'step' | 'scroll'
+  const [qIdx,setQIdx]=useState(0);
+  const [answers,setAnswers]=useState({});
+  const [submitted,setSubmitted]=useState(false);
+  const [secsLeft,setSecsLeft]=useState(0);
+  const [semFilter,setSemFilter]=useState('All');
+  const [quizSearch,setQuizSearch]=useState('');
+
+  // Initialize exam state whenever activeExam changes
+  useEffect(()=>{
+    if(!activeExam)return;
+    setQIdx(0);
+    setAnswers({});
+    setSubmitted(false);
+    setSecsLeft((activeExam.durationMin||5)*60);
+  },[activeExam]);
+
+  // Countdown timer for Timed Exam Mode
+  useEffect(()=>{
+    if(!activeExam||!timedMode||submitted)return;
+    const id=setInterval(()=>{
+      setSecsLeft(s=>{
+        if(s<=1){
+          setSubmitted(true);
+          toast('⏱ Time expired! Your exam has been automatically submitted.','info');
+          return 0;
+        }
+        return s-1;
+      });
+    },1000);
+    return()=>clearInterval(id);
+  },[activeExam,timedMode,submitted]);
+
+  // Record score when submitted
+  useEffect(()=>{
+    if(!activeExam||!submitted)return;
+    const total=activeExam.questions.length;
+    const score=activeExam.questions.reduce((acc,q,idx)=>acc+(answers[idx]===q.ans?1:0),0);
+    const pct=Math.round((score/total)*100);
+    onSaveScore(activeExam.id,{
+      id:activeExam.id,
+      kind:activeExam.kind,
+      code:activeExam.code||null,
+      title:activeExam.title,
+      score,
+      total,
+      pct,
+      passed:pct>=75,
+      date:new Date().toLocaleDateString()
+    });
+  },[submitted]);
+
+  const launchPathwayTest=pathCode=>{
+    const pt=PATHWAY_TESTS[pathCode];
+    if(!pt)return;
+    setActiveExam({
+      id:`PATH_${pathCode}`,
+      kind:'pathway',
+      pathCode,
+      title:pt.title,
+      subtitle:pt.subtitle,
+      durationMin:pt.durationMin,
+      questions:pt.questions
+    });
+  };
+
+  const launchCourseQuiz=code=>{
+    const c=P.by[code];
+    if(!c)return;
+    const cq=getCourseQuiz(c);
+    setActiveExam({
+      id:`COURSE_${code}`,
+      kind:'course',
+      code,
+      title:cq.title,
+      subtitle:cq.subtitle,
+      durationMin:5,
+      questions:cq.questions
+    });
+  };
+
+  const launchPlacementChallenge=lockedCode=>{
+    const c=P.by[lockedCode];
+    if(!c)return;
+    const miss=missing(lockedCode);
+    const qs=[];
+    miss.forEach(pCode=>{
+      const pc=P.by[pCode];
+      if(!pc)return;
+      const pq=getCourseQuiz(pc);
+      pq.questions.slice(0,2).forEach(item=>{
+        qs.push({
+          ...item,
+          q:`[Prereq: ${pCode} · ${pc.title}] ${item.q}`,
+          prereqCode:pCode
+        });
+      });
+    });
+    if(!qs.length){
+      launchCourseQuiz(lockedCode);
+      return;
+    }
+    setActiveExam({
+      id:`PLACE_${lockedCode}`,
+      kind:'placement',
+      code:lockedCode,
+      prereqs:miss,
+      title:`Placement Challenge → ${lockedCode}: ${c.title}`,
+      subtitle:`Diagnostic readiness check covering missing prerequisites: ${miss.join(', ')}`,
+      durationMin:Math.max(4,qs.length*1.5),
+      questions:qs
+    });
+  };
+
+  /* ---------- ACTIVE EXAM RUNNER VIEW ---------- */
+  if(activeExam){
+    const qs=activeExam.questions;
+    const total=qs.length;
+    const answeredCount=Object.keys(answers).length;
+    const score=qs.reduce((acc,q,idx)=>acc+(answers[idx]===q.ans?1:0),0);
+    const pct=Math.round((score/total)*100);
+    const passed=pct>=75;
+    const mm=String(Math.floor(secsLeft/60)).padStart(2,'0');
+    const ss=String(secsLeft%60).padStart(2,'0');
+
+    // Placement breakdown by prerequisite
+    const placementBreakdown=activeExam.kind==='placement'?(()=>{
+      const map={};
+      qs.forEach((q,idx)=>{
+        const k=q.prereqCode||'General';
+        if(!map[k])map[k]={code:k,ok:0,tot:0};
+        map[k].tot++;
+        if(answers[idx]===q.ans)map[k].ok++;
+      });
+      return Object.values(map);
+    })():[];
+
+    const renderQuestion=(q,idx)=>{
+      const chosen=answers[idx];
+      return <div key={idx} className="card p-4 md:p-5 mb-3.5 up">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="mono text-xs font-bold t-ind">Question {idx+1} of {total}</span>
+          {submitted&&(chosen===q.ans
+            ?<span className="badge t-em"><Icon n="check" s={11}/>Correct</span>
+            :<span className="badge t-rose"><Icon n="x" s={11}/>{chosen===undefined?'Unanswered':'Incorrect'}</span>)}
+        </div>
+        <div className="text-sm md:text-[15px] font-bold leading-snug mb-3.5">{q.q}</div>
+        <div className="grid gap-2">
+          {q.opts.map((opt,oIdx)=>{
+            let cls='q-opt';
+            if(!submitted&&chosen===oIdx)cls+=' sel';
+            if(submitted){
+              if(oIdx===q.ans)cls+=' ok';
+              else if(chosen===oIdx&&oIdx!==q.ans)cls+=' bad';
+            }
+            return <button
+              key={oIdx}
+              type="button"
+              disabled={submitted}
+              onClick={()=>setAnswers(a=>({...a,[idx]:oIdx}))}
+              className={cls}
+            >
+              <span className="mono text-xs font-extrabold px-2 py-0.5 rounded-md border" style={{borderColor:'var(--bd)'}}>
+                {String.fromCharCode(65+oIdx)}
+              </span>
+              <span className="flex-1 leading-relaxed">{opt}</span>
+              {submitted&&oIdx===q.ans&&<Icon n="check" s={16} c="t-em shrink-0 mt-0.5"/>}
+              {submitted&&chosen===oIdx&&oIdx!==q.ans&&<Icon n="x" s={16} c="t-rose shrink-0 mt-0.5"/>}
+            </button>;
+          })}
+        </div>
+        {submitted&&<div className="mt-3 p-3 rounded-xl text-xs leading-relaxed border" style={{borderColor:'color-mix(in srgb,var(--ind) 35%,var(--bd))',background:'color-mix(in srgb,var(--ind) 10%,var(--inp))'}}>
+          <b className="t-ind">Explanation:</b> {q.exp}
+        </div>}
+      </div>;
+    };
+
+    return <div className="up">
+      {/* Top Exam Header Bar */}
+      <div className="card p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <button className="btn btn-xs" onClick={()=>setActiveExam(null)}><Icon n="arrowL" s={14}/>Back to Hub</button>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="badge t-ind uppercase">{activeExam.kind} test</span>
+              <span className="text-xs t-mut">{answeredCount}/{total} answered</span>
+            </div>
+            <h2 className="text-base md:text-lg font-extrabold mt-0.5">{activeExam.title}</h2>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!submitted&&<>
+            <button className={`btn btn-xs ${viewMode==='step'?'btn-p':''}`} onClick={()=>setViewMode(viewMode==='step'?'scroll':'step')}>
+              {viewMode==='step'?'View All Questions':'Step-by-Step View'}
+            </button>
+            <button className={`btn btn-xs ${timedMode?'btn-a':''}`} onClick={()=>setTimedMode(!timedMode)}>
+              <Icon n="clock" s={12}/>{timedMode?`Timed: ${mm}:${ss}`:'Practice Mode'}
+            </button>
+          </>}
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="bar mb-4"><i style={{width:`${(answeredCount/total)*100}%`}}/></div>
+
+      {/* Score Results Banner */}
+      {submitted&&<div className="card-elev p-5 mb-4 up" style={{borderLeft:`4px solid ${passed?'var(--em)':'var(--am)'}`}}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Ring id="exam-res" size={84} pct={pct} color={passed?'#34d399':'#fbbf24'} label={passed?'Passed':'Review'} sub={`${score}/${total} pts`}/>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-lg font-extrabold">{passed?'🎉 Competency Verified!':'Keep Practicing — Almost There'}</h3>
+                <span className={`badge ${passed?'t-em':'t-am'}`}>{pct}% Score (75% pass mark)</span>
+              </div>
+              <p className="text-xs t-mut mt-1 max-w-xl">
+                {activeExam.kind==='course'&&passed&&`You earned the Verified Mastery badge for ${activeExam.code}. You can now auto-complete all 4 modules on your roadmap!`}
+                {activeExam.kind==='course'&&!passed&&`Review the question explanations below and retake the quiz anytime to earn your Verified Mastery badge.`}
+                {activeExam.kind==='pathway'&&`Your ${profile.branch} / ${PATHS.find(p=>p[0]===profile.path)[1]} readiness score has been recorded in your student profile.`}
+                {activeExam.kind==='placement'&&`Diagnostic breakdown across missing prerequisites for ${activeExam.code} is shown below.`}
+              </p>
+
+              {/* Placement Diagnostic Breakdown */}
+              {activeExam.kind==='placement'&&placementBreakdown.length>0&&<div className="flex flex-wrap gap-2 mt-2.5">
+                {placementBreakdown.map(b=>{
+                  const ok=b.ok===b.tot;
+                  return <span key={b.code} className={`badge mono ${ok?'t-em':'t-rose'}`}>
+                    {b.code}: {b.ok}/{b.tot} {ok?'Ready':'Needs Review'}
+                  </span>;
+                })}
+              </div>}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {activeExam.kind==='course'&&passed&&status(activeExam.code)!=='locked'&&status(activeExam.code)!=='completed'&&(
+              <button className="btn btn-em shimmer" onClick={()=>onAutoCompleteCourse(activeExam.code)}>
+                <Icon n="check" s={14}/>Auto-Complete Course Modules
+              </button>
+            )}
+            <button className="btn btn-p" onClick={()=>{setAnswers({});setSubmitted(false);setQIdx(0);setSecsLeft((activeExam.durationMin||5)*60)}}>
+              <Icon n="reset" s={14}/>Retake Test
+            </button>
+            <button className="btn" onClick={()=>setActiveExam(null)}>Done</button>
+          </div>
+        </div>
+      </div>}
+
+      {/* Question Renderer (Step-by-Step vs Scrollable Full Exam) */}
+      {(submitted||viewMode==='scroll')
+        ? qs.map((q,idx)=>renderQuestion(q,idx))
+        : <>
+            {renderQuestion(qs[qIdx],qIdx)}
+            <div className="flex items-center justify-between gap-2 mt-3">
+              <button className="btn" disabled={qIdx===0} onClick={()=>setQIdx(i=>Math.max(0,i-1))}>
+                <Icon n="arrowL" s={14}/>Previous
+              </button>
+              <div className="flex gap-1.5 flex-wrap justify-center">
+                {qs.map((_,idx)=><button
+                  key={idx}
+                  onClick={()=>setQIdx(idx)}
+                  className={`btn btn-xs mono ${idx===qIdx?'btn-p':answers[idx]!==undefined?'btn-em':''}`}
+                >{idx+1}</button>)}
+              </div>
+              {qIdx<total-1
+                ?<button className="btn btn-p" onClick={()=>setQIdx(i=>Math.min(total-1,i+1))}>Next<Icon n="arrowR" s={14}/></button>
+                :<button className="btn btn-em" onClick={()=>setSubmitted(true)}><Icon n="check" s={14}/>Submit & Grade</button>}
+            </div>
+          </>
+      }
+
+      {!submitted&&viewMode==='scroll'&&<div className="flex justify-end mt-4">
+        <button className="btn btn-em" onClick={()=>setSubmitted(true)}><Icon n="check" s={14}/>Submit Exam ({answeredCount}/{total} Answered)</button>
+      </div>}
+    </div>;
+  }
+
+  /* ---------- TEST SUITE HUB VIEW ---------- */
+  const myPath=PATHS.find(p=>p[0]===profile.path);
+  const myPathScore=testScores[`PATH_${profile.path}`];
+  const lockedCourses=P.codes.filter(c=>status(c)==='locked');
+  const q=quizSearch.trim().toLowerCase();
+  const filteredCourses=P.codes.filter(c=>{
+    const semOk=semFilter==='All'||(P.sem[c]+1)===+semFilter;
+    const textOk=!q||c.toLowerCase().includes(q)||P.by[c].title.toLowerCase().includes(q);
+    return semOk&&textOk;
+  });
+
+  const passedCount=Object.values(testScores).filter(s=>s&&s.passed).length;
+  const avgPct=Object.values(testScores).length
+    ?Math.round(Object.values(testScores).reduce((a,s)=>a+s.pct,0)/Object.values(testScores).length)
+    :0;
+
+  return <div className="grid gap-4 up">
+    {/* 1. Target Career Pathway Readiness Hero */}
+    <div className="card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <div className="flex items-center gap-2 flex-wrap mb-1.5">
+            <span className="badge t-ind"><Icon n="target" s={12}/>Target Pathway Diagnostic</span>
+            <span className="badge t-am">{myPath[1]}</span>
+            {myPathScore&&<span className={`badge mono ${myPathScore.passed?'t-em':'t-am'}`}>Best: {myPathScore.pct}%</span>}
+          </div>
+          <h2 className="text-lg md:text-xl font-extrabold">{PATHWAY_TESTS[profile.path].title}</h2>
+          <p className="text-xs t-mut mt-1 leading-relaxed">{PATHWAY_TESTS[profile.path].subtitle}</p>
+
+          <div className="flex flex-wrap gap-2 mt-4">
+            <button className="btn btn-p shimmer" onClick={()=>launchPathwayTest(profile.path)}>
+              <Icon n="play" s={14}/>{myPathScore?'Retake Pathway Assessment':'Start Pathway Assessment'}
+            </button>
+            <div className="flex flex-wrap gap-1.5 items-center">
+              <span className="text-[11px] t-mut ml-1">Other tracks:</span>
+              {PATHS.filter(p=>p[0]!==profile.path).map(([code,name])=>(
+                <button key={code} className="btn btn-xs" onClick={()=>launchPathwayTest(code)}>
+                  {name.split(' ')[0]} {testScores[`PATH_${code}`]?`(${testScores[`PATH_${code}`].pct}%)`:''}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <Ring id="test-avg" size={88} pct={avgPct} color="#34d399" label="Avg Score" sub={`${passedCount} passed`}/>
+        </div>
+      </div>
+    </div>
+
+    {/* 2. Prerequisite Placement Challenges for Locked Courses */}
+    {lockedCourses.length>0&&<div className="card p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 className="text-sm md:text-base font-extrabold flex items-center gap-2"><Icon n="shield" s={16} c="t-am"/>Prerequisite Placement Challenges</h3>
+          <p className="text-xs t-mut">Test your mastery of upstream prerequisites for locked courses to pinpoint which concepts to review before enrolling.</p>
+        </div>
+        <span className="badge t-am">{lockedCourses.length} Locked Courses</span>
+      </div>
+      <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        {lockedCourses.slice(0,6).map(code=>{
+          const c=P.by[code];
+          const miss=missing(code);
+          const pScore=testScores[`PLACE_${code}`];
+          return <div key={code} className="p-3 rounded-xl border flex flex-col justify-between gap-2" style={{borderColor:'var(--bd)',background:'var(--inp)'}}>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="mono text-xs font-bold t-am">{code}</span>
+                {pScore?<span className={`badge mono ${pScore.passed?'t-em':'t-rose'}`}>{pScore.pct}%</span>:<span className="badge t-mut">Diagnostic</span>}
+              </div>
+              <div className="text-xs font-bold mt-0.5">{c.title}</div>
+              <div className="text-[11px] t-rose mt-1">Blocked by: {miss.join(', ')}</div>
+            </div>
+            <button className="btn btn-xs btn-a w-full" onClick={()=>launchPlacementChallenge(code)}>
+              <Icon n="zap" s={12}/>Run Placement Check
+            </button>
+          </div>;
+        })}
+      </div>
+    </div>}
+
+    {/* 3. Course-Specific Competency Quizzes */}
+    <div className="card p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+        <div>
+          <h3 className="text-sm md:text-base font-extrabold flex items-center gap-2"><Icon n="award" s={16} c="t-em"/>Course Competency Quizzes ({P.codes.length})</h3>
+          <p className="text-xs t-mut">Score ≥ 75% on any 4-question module mastery quiz to earn a Verified badge and unlock 1-click module auto-completion.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative" style={{minWidth:180}}>
+            <span className="absolute left-2.5 top-2 t-mut"><Icon n="search" s={13}/></span>
+            <input className="inp py-1 text-xs" style={{paddingLeft:28}} placeholder="Search course quiz…" value={quizSearch} onChange={e=>setQuizSearch(e.target.value)}/>
+          </div>
+          <div className="flex gap-1">
+            {['All','1','2','3','4'].map(s=><button key={s} onClick={()=>setSemFilter(s)} className={`btn btn-xs ${semFilter===s?'btn-p':''}`}>{s==='All'?'All Sems':`Sem ${s}`}</button>)}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+        {filteredCourses.map(code=>{
+          const c=P.by[code];
+          const st=status(code);
+          const sc=testScores[`COURSE_${code}`];
+          const passed=sc&&sc.passed;
+          return <div key={code} className={`cc st-${st} flex flex-col justify-between gap-2`}>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="mono text-[11px] font-bold" style={{color:'var(--ac)'}}>{code}</span>
+                  <span className="text-[11px] t-mut">· Sem {(P.sem[code]??0)+1} · {c.difficulty}</span>
+                </div>
+                <div className="text-[13px] font-bold mt-0.5">{c.title}</div>
+              </div>
+              {passed
+                ?<span className="badge t-em shimmer"><Icon n="award" s={11}/>{sc.pct}%</span>
+                :sc
+                  ?<span className="badge t-am mono">{sc.pct}%</span>
+                  :<span className="badge t-mut">4 Qs</span>}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t" style={{borderColor:'var(--bd)'}}>
+              <span className="text-[11px] t-mut">{SB[st][0]}</span>
+              <div className="flex gap-1.5">
+                {passed&&st!=='locked'&&st!=='completed'&&(
+                  <button className="btn btn-xs btn-em" onClick={()=>onAutoCompleteCourse(code)} title="Auto-complete all 4 modules">
+                    <Icon n="check" s={11}/>Complete
+                  </button>
+                )}
+                <button className="btn btn-xs btn-p" onClick={()=>launchCourseQuiz(code)}>
+                  <Icon n="play" s={11}/>{sc?'Retake':'Start Quiz'}
+                </button>
+              </div>
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- 5. CUSTOM COURSE CREATOR MODAL ---------- */
+function CustomCourseModal({P,onAdd,onClose,toast}){
+  const [code,setCode]=useState('CS499');
+  const [title,setTitle]=useState('');
+  const [credits,setCredits]=useState(3);
+  const [difficulty,setDifficulty]=useState('Intermediate');
+  const [prefSem,setPrefSem]=useState(3);
+  const [prereqs,setPrereqs]=useState([]);
+  const [desc,setDesc]=useState('');
+
+  const togglePre=p=>setPrereqs(x=>x.includes(p)?x.filter(i=>i!==p):[...x,p]);
+
+  const submit=()=>{
+    const clean=code.trim().toUpperCase();
+    if(!clean||!title.trim())return toast('Please enter both course code and title','err');
+    if(P.by[clean])return toast(`Course code ${clean} already exists`,'err');
+    const newCourse={
+      code:clean,title:title.trim(),credits:+credits,difficulty,
+      prerequisites:prereqs,tags:'C_CUSTOM',careerTags:['Custom Elective'],
+      modules:MODS,isCustom:true,prefSem:+prefSem,desc:desc.trim()
+    };
+    onAdd(newCourse);
+  };
+
+  return <div className="fixed inset-0 z-50 overflow-auto p-4 flex items-center justify-center" style={{background:'rgba(2,6,23,.68)',backdropFilter:'blur(6px)'}} onClick={onClose}>
+    <div className="card-elev up w-full max-w-lg p-6" onClick={e=>e.stopPropagation()}>
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-lg font-extrabold flex items-center gap-2"><Icon n="plus" s={18} c="t-cyan"/>Create Custom Course</h2>
+        <button className="btn btn-xs" onClick={onClose}><Icon n="x" s={14}/></button>
+      </div>
+      <p className="text-xs t-mut mb-4">Add an independent study, honors seminar, or transfer course. Kahn’s algorithm validates prerequisite cycles automatically.</p>
+
+      <div className="grid grid-cols-3 gap-3 mb-3">
+        <div>
+          <label className="text-[11px] font-bold t-mut block mb-1">Course Code</label>
+          <input className="inp mono" value={code} onChange={e=>setCode(e.target.value)} placeholder="CS499"/>
+        </div>
+        <div className="col-span-2">
+          <label className="text-[11px] font-bold t-mut block mb-1">Course Title</label>
+          <input className="inp" value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Distributed Consensus & Rust"/>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 mb-3">
+        <div>
+          <label className="text-[11px] font-bold t-mut block mb-1">Credits</label>
+          <select className="inp" value={credits} onChange={e=>setCredits(+e.target.value)}>
+            {[1,2,3,4,5].map(n=><option key={n} value={n}>{n} Credits</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="text-[11px] font-bold t-mut block mb-1">Difficulty</label>
+          <select className="inp" value={difficulty} onChange={e=>setDifficulty(e.target.value)}>
+            {['Beginner','Intermediate','Advanced'].map(d=><option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="text-[11px] font-bold t-mut block mb-1">Target Sem</label>
+          <select className="inp" value={prefSem} onChange={e=>setPrefSem(+e.target.value)}>
+            {[1,2,3,4].map(s=><option key={s} value={s}>Semester {s}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <label className="text-[11px] font-bold t-mut block mb-1">Prerequisites (Optional)</label>
+        <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-xl border" style={{borderColor:'var(--bd)',background:'var(--inp)'}}>
+          {P.codes.map(c=><button key={c} type="button" onClick={()=>togglePre(c)} className={`btn btn-xs mono ${prereqs.includes(c)?'btn-p':''}`}>{c}</button>)}
+        </div>
+      </div>
+
+      <div className="mb-4">
+        <label className="text-[11px] font-bold t-mut block mb-1">Syllabus Notes (Optional)</label>
+        <input className="inp text-xs" value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Brief summary of topics covered..."/>
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <button className="btn" onClick={onClose}>Cancel</button>
+        <button className="btn btn-p" onClick={submit}><Icon n="plus" s={14}/>Validate & Add to Roadmap</button>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- ONBOARDING MODAL ---------- */
+function Onboarding({init,onDone,toast,editing,onCancel}){
+  const [f,setF]=useState(init||{name:'',branch:'CSE',sem:1,coding:'Beginner',path:'W'});
+  const set=(k,v)=>setF(x=>({...x,[k]:v}));
+  const Grp=({k,opts,label})=><div className="mb-4"><div className="text-xs font-bold t-mut mb-2">{label}</div><div className="flex flex-wrap gap-2">{opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return <button key={v} className={'pill '+(f[k]===v?'on':'')} onClick={()=>set(k,v)}>{t}</button>})}</div></div>;
+  return <div className="fixed inset-0 z-50 overflow-auto flex items-center justify-center p-4" style={{background:'rgba(2,6,23,.68)',backdropFilter:'blur(8px)'}}>
+    <div className="card-elev up w-full max-w-xl p-6 md:p-7">
+      <div className="flex items-center gap-2.5 mb-1"><span className="t-em"><Icon n="spark" s={24}/></span><h1 className="text-2xl font-extrabold tracking-tight">SkillSprout</h1></div>
+      <p className="text-sm t-mut mb-5">Configure your profile to synthesize a prerequisite-safe 4-semester academic roadmap.</p>
+      <div className="mb-4"><div className="text-xs font-bold t-mut mb-2">Student Name</div><input className="inp" placeholder="e.g. Aarav Sharma" value={f.name} onChange={e=>set('name',e.target.value)}/></div>
+      <Grp k="branch" label="Engineering Branch" opts={['CSE','IT','ECE','Mechanical']}/>
+      <Grp k="sem" label="Current Semester" opts={[1,2,3,4].map(n=>[n,'Sem '+n])}/>
+      <Grp k="coding" label="Prior Coding Familiarity" opts={['Zero','Beginner','Intermediate']}/>
+      {f.coding==='Zero'&&<div className="text-xs t-am mb-4 -mt-2 font-medium">★ Cold start: Computational Thinking Bridge (CS100) will be scheduled first in Semester 1 and gate CS101.</div>}
+      <Grp k="path" label="Target Career Pathway" opts={PATHS}/>
+      <div className="flex flex-wrap gap-2 mt-3">
+        <button className="btn btn-p" onClick={()=>{if(!f.name.trim())return toast('Please enter your name','err');onDone({...f,sem:+f.sem,name:f.name.trim()})}}>{editing?'Save & Recompute':'Generate My Roadmap'}</button>
+        <button className="btn" onClick={()=>setF({name:'Aarav Sharma',branch:'CSE',sem:1,coding:'Beginner',path:'W'})}>Load Demo Profile</button>
+        {editing&&<button className="btn" onClick={onCancel}>Cancel</button>}
+      </div>
+    </div></div>;
+}
+
+/* ---------- INTERACTIVE SVG DEPENDENCY GRAPH ---------- */
+function Graph({P,status,sel,setSel,onInspect}){
+  const cols=[[],[],[],[],[]];P.codes.forEach(c=>cols[P.sem[c]].push(c));
+  const pos={};cols.forEach((col,s)=>col.forEach((c,i)=>pos[c]={x:20+s*225,y:42+i*56}));
+  const nc=P.overflow.length?5:4,H=70+Math.max(...cols.map(c=>c.length))*56;
+  const edges=[];P.codes.forEach(c=>P.pre(c).forEach(p=>pos[p]&&edges.push([p,c])));
+  const walk=(s,dir)=>{const seen=new Set(),st=[s];while(st.length){const n=st.pop();edges.forEach(([a,b])=>{const[x,y]=dir?[a,b]:[b,a];if(x===n&&!seen.has(y)){seen.add(y);st.push(y)}})}return seen};
+  const up=sel?walk(sel,false):new Set(),down=sel?walk(sel,true):new Set();
+  const on=c=>!sel||c===sel||up.has(c)||down.has(c);
+  const col={completed:'var(--em)',enrolled:'var(--ind)',unlocked:'var(--am)',locked:'var(--mut)'};
+  return <div className="card p-4">
+    <div className="flex flex-wrap gap-3 text-xs t-mut mb-3 items-center justify-between">
+      <span>Hover a node to trace <b className="t-ind">upstream</b> prerequisites & <b className="t-am">downstream</b> unlocks · Click any node to inspect syllabus.</span>
+      {sel&&<button className="btn btn-xs" onClick={()=>setSel(null)}>Clear highlight</button>}
+    </div>
+    <div className="overflow-x-auto"><svg width={nc*225+20} height={H} style={{minWidth:nc*225+20}}>
+      <defs>{[['a','var(--mut)'],['u','var(--ind)'],['d','var(--am)']].map(([id,c])=><marker key={id} id={'m'+id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill={c}/></marker>)}</defs>
+      {[0,1,2,3,4].slice(0,nc).map(s=><text key={s} x={20+s*225} y="22" fontSize="11.5" fontWeight="800" fill="var(--mut)">{s<4?'SEMESTER '+(s+1):'OVERFLOW'}</text>)}
+      {edges.map(([a,b],i)=>{const A=pos[a],B=pos[b],x1=A.x+185,y1=A.y+21,x2=B.x,y2=B.y+21,mx=(x1+x2)/2;
+        const isU=sel&&(b===sel||up.has(b))&&up.has(a)||sel&&a!==undefined&&b===sel,isD=sel&&(a===sel||down.has(a))&&down.has(b)||sel&&a===sel;
+        const k=isU?'u':isD?'d':'a';
+        return <path key={i} d={`M${x1} ${y1}C${mx} ${y1},${mx} ${y2},${x2-2} ${y2}`} fill="none" stroke={isU?'var(--ind)':isD?'var(--am)':'var(--mut)'} strokeWidth={k==='a'?1.2:2.3} opacity={sel&&k==='a'?.1:k==='a'?.45:1} className={k==='a'?'':'flow'} markerEnd={`url(#m${k})`}/>})}
+      {P.codes.map(c=>{const p=pos[c],st=status(c);return <g key={c} className="node" opacity={on(c)?1:.2} onMouseEnter={()=>setSel(c)} onClick={()=>onInspect(c)} transform={`translate(${p.x},${p.y})`}>
+        <rect width="185" height="42" rx="11" fill="var(--card-elev)" stroke={col[st]} strokeWidth={c===sel?2.8:1.5}/>
+        <rect width="5" height="42" rx="2" fill={col[st]}/>
+        <text x="14" y="17" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace" fill={col[st]}>{c}{st==='completed'?' ✓':st==='locked'?' 🔒':''}</text>
+        <text x="14" y="33" fontSize="10.5" fontWeight="600" fill="var(--tx)">{P.by[c].title.length>24?P.by[c].title.slice(0,23)+'…':P.by[c].title}</text></g>})}
+    </svg></div></div>;
+}
+
+/* ---------- COURSE CATALOG ---------- */
+function Catalog({P,status,missing,inPlan,testScores,addExtra,onEnroll,onInspect,onTakeQuiz,onOpenCustom}){
+  const [q,setQ]=useState(''),[dq,setDq]=useState(''),[cr,setCr]=useState('All'),[df,setDf]=useState('All'),[ls,setLs]=useState('All');
+  useEffect(()=>{const t=setTimeout(()=>setDq(q.trim().toLowerCase()),150);return()=>clearTimeout(t)},[q]);
+  const list=P.all.filter(c=>(!dq||c.code.toLowerCase().includes(dq)||c.title.toLowerCase().includes(dq))&&(cr==='All'||c.credits===+cr)&&(df==='All'||c.difficulty===df)&&(ls==='All'||status(c.code)===ls));
+  const Sel=({v,set,opts,lbl})=><select aria-label={lbl} className="inp" style={{width:'auto'}} value={v} onChange={e=>set(e.target.value)}>{opts.map(o=><option key={o} value={o}>{o==='All'?lbl+': All':o}</option>)}</select>;
+  return <div className="card p-4">
+    <div className="flex flex-wrap gap-2 mb-3">
+      <div className="relative flex-1" style={{minWidth:210}}><span className="absolute left-3 top-2.5 t-mut"><Icon n="search"/></span><input className="inp" style={{paddingLeft:34}} placeholder="Search code or title…" value={q} onChange={e=>setQ(e.target.value)}/></div>
+      <Sel lbl="Credits" v={cr} set={setCr} opts={['All','2','3','4','5']}/>
+      <Sel lbl="Difficulty" v={df} set={setDf} opts={['All','Beginner','Intermediate','Advanced']}/>
+      <Sel lbl="Status" v={ls} set={setLs} opts={['All','completed','enrolled','unlocked','locked']}/>
+      <button className="btn btn-p" onClick={onOpenCustom}><Icon n="plus" s={14}/>Custom Course</button>
+    </div>
+    <div className="text-xs t-mut mb-3">{list.length} of {P.all.length} courses · click any card to view syllabus or launch its mastery quiz</div>
+    <div className="grid gap-2.5 md:grid-cols-2">{list.map(c=>{
+      const st=status(c.code),ip=inPlan(c.code),sc=testScores[`COURSE_${c.code}`];
+      return <div key={c.code} className={`cc st-${st} flex flex-col gap-1.5`}>
+      <div className="flex justify-between gap-2">
+        <div className="cursor-pointer" onClick={()=>onInspect(c.code)}>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="mono text-[11px] font-bold" style={{color:'var(--ac)'}}>{c.code} · {c.credits} cr · {c.difficulty}</span>
+            {sc&&sc.passed&&<span className="badge t-em"><Icon n="award" s={10}/>Verified</span>}
+          </div>
+          <div className="text-sm font-bold hover:underline">{c.title}</div>
+        </div>
+        <Badge st={st}/>
+      </div>
+      <div className="text-[11px] t-mut">Prereqs: {c.prerequisites.length?c.prerequisites.join(', '):'none'}{c.careerTags.length>0&&' · '+c.careerTags.join(', ')}</div>
+      {st==='locked'&&<div className="text-[11px] t-rose">Missing: {missing(c.code).join(', ')}</div>}
+      <div className="flex flex-wrap gap-2 mt-1">
+        <button className="btn btn-xs" onClick={()=>onInspect(c.code)}><Icon n="info" s={12}/>Syllabus</button>
+        <button className="btn btn-xs" onClick={()=>onTakeQuiz(c.code)}><Icon n="award" s={12}/>Quiz</button>
+        {ip?<><span className="badge t-ind">In your plan</span>{st==='unlocked'&&<button className="btn btn-a btn-xs" onClick={()=>onEnroll(c.code)}>Enroll</button>}</>:<button className="btn btn-xs" onClick={()=>addExtra(c.code)}><Icon n="plus" s={12}/>Add elective</button>}
+      </div></div>})}
+      {!list.length&&<div className="t-mut text-sm p-6 text-center md:col-span-2">No courses match these filters.</div>}</div></div>;
+}
+
+/* ---------- MAIN APP ---------- */
+function App(){
+  const init=useMemo(()=>{try{return JSON.parse(localStorage.getItem('skillsprout_v2'))||JSON.parse(localStorage.getItem('skillsprout_v1'))||{}}catch(e){return{}}},[]);
+  const [profile,setProfile]=useState(init.profile||null);
+  const [enr,setEnr]=useState(init.enr||{});
+  const [extras,setExtras]=useState(init.extras||[]);
+  const [customCourses,setCustomCourses]=useState(init.customCourses||[]);
+  const [grades,setGrades]=useState(init.grades||{});
+  const [notes,setNotes]=useState(init.notes||{});
+  const [testScores,setTestScores]=useState(init.testScores||{});
+  const [studyStats,setStudyStats]=useState(init.studyStats||{streak:1,sessions:0,lastDate:new Date().toDateString()});
+  const [theme,setTheme]=useState(init.theme||'dark');
+
+  const [tab,setTab]=useState('roadmap');
+  const [activeExam,setActiveExam]=useState(null);
+  const [roadFilter,setRoadFilter]=useState('All');
+  const [roadSearch,setRoadSearch]=useState('');
+  const [editing,setEditing]=useState(false);
+  const [modal,setModal]=useState(false);
+  const [customModal,setCustomModal]=useState(false);
+  const [inspectCode,setInspectCode]=useState(null);
+  const [toasts,setToasts]=useState([]);
+  const [burst,setBurst]=useState(0);
+  const [open,setOpen]=useState({0:true,1:true});
+  const [sel,setSel]=useState(null);
+  const [fresh,setFresh]=useState([]);
+  const fileRef=useRef(null);
+  const searchRef=useRef(null);
+
+  useEffect(()=>{
+    try{
+      localStorage.setItem('skillsprout_v2',JSON.stringify({profile,enr,extras,customCourses,grades,notes,testScores,studyStats,theme}));
+    }catch(e){}
+  },[profile,enr,extras,customCourses,grades,notes,testScores,studyStats,theme]);
+
+  useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
+
+  useEffect(()=>{
+    const onKey=e=>{
+      if(e.key==='Escape'){setInspectCode(null);setModal(false);setCustomModal(false)}
+      if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){
+        e.preventDefault();setTab('roadmap');setTimeout(()=>searchRef.current?.focus(),40);
+      }
+    };
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  },[]);
+
+  const toast=(msg,type='info')=>{const id=Math.random();setToasts(t=>[...t,{id,msg,type}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),4500)};
+  const P=useMemo(()=>profile?buildPlan(profile,extras,customCourses):null,[profile,extras,customCourses]);
+  useEffect(()=>{if(P&&P.error)toast('⚠ Circular dependency detected: '+P.cycle.join(' → '),'err')},[P]);
+  const TC={ok:'var(--em)',err:'var(--rose)',unlock:'var(--am)',info:'var(--ind)'};
+
+  if(!profile||editing)return <>
+    <Onboarding init={profile} editing={editing} onCancel={()=>setEditing(false)} toast={toast} onDone={p=>{setProfile(p);setEditing(false);toast('Roadmap generated for '+p.name,'ok')}}/>
+    <Toasts toasts={toasts} TC={TC}/></>;
+
+  if(P.error)return <div className="p-8">Dependency cycle: {P.cycle.join(', ')}. <button className="btn" onClick={()=>{setExtras([]);setCustomCourses([])}}>Reset Customizations</button><Toasts toasts={toasts} TC={TC}/></div>;
+
+  const pre=P.pre,done=c=>enr[c]&&enr[c].every(Boolean);
+  const missing=c=>pre(c).filter(p=>!done(p));
+  const status=c=>enr[c]?(done(c)?'completed':'enrolled'):(missing(c).length?'locked':'unlocked');
+  const inPlan=c=>P.codes.includes(c);
+
+  const totCr=P.codes.reduce((s,c)=>s+P.by[c].credits,0);
+  const doneCr=P.codes.filter(done).reduce((s,c)=>s+P.by[c].credits,0);
+  const checked=P.codes.reduce((s,c)=>s+(enr[c]||[]).filter(Boolean).length,0);
+  const mile=checked/(P.codes.length*4)*100;
+  const hrs=P.codes.filter(c=>status(c)==='enrolled').reduce((s,c)=>s+P.by[c].credits*({Beginner:2,Intermediate:2.75,Advanced:3.5}[P.by[c].difficulty]),0);
+
+  const gradedCodes=P.codes.filter(c=>grades[c]!=null);
+  const gradedCr=gradedCodes.reduce((s,c)=>s+P.by[c].credits,0);
+  const cgpa=gradedCr?(gradedCodes.reduce((s,c)=>s+grades[c]*P.by[c].credits,0)/gradedCr):0;
+
+  const testsPassedCount=Object.values(testScores).filter(s=>s&&s.passed).length;
+
+  const enroll=c=>{
+    const m=missing(c);
+    if(m.length)return toast(`Cannot enroll in ${c}: complete ${m.join(', ')} first`,'err');
+    setEnr(e=>({...e,[c]:[false,false,false,false]}));
+    toast(`Enrolled in ${c} · ${P.by[c].title}`,'ok');
+  };
+  const drop=c=>setEnr(e=>{const n={...e};delete n[c];return n});
+
+  const toggle=(c,i)=>{
+    const wasDone=done(c);
+    const arr=i===-1?[true,true,true,true]:[...(enr[c]||[false,false,false,false])];
+    if(i!==-1)arr[i]=!arr[i];
+    const ne={...enr,[c]:arr},nd=x=>ne[x]&&ne[x].every(Boolean);
+    const wasUn=new Set(P.codes.filter(x=>status(x)==='unlocked'));
+    setEnr(ne);
+    if(nd(c)&&!wasDone){
+      setBurst(b=>b+1);
+      toast(`🎉 ${c} complete! ${P.by[c].credits} credits earned`,'ok');
+      const un=P.codes.filter(x=>!ne[x]&&!wasUn.has(x)&&pre(x).every(nd));
+      un.forEach(x=>toast(`🔓 Unlocked ${x}: ${P.by[x].title}`,'unlock'));
+      setFresh(un);setTimeout(()=>setFresh([]),1600);
+    }else if(i!==-1&&arr[i]){
+      toast(`Module ${i+1} of ${c} checked`,'ok');
+    }
+  };
+
+  const launchCourseQuizFromAnywhere=code=>{
+    const c=P.by[code];
+    if(!c)return;
+    const cq=getCourseQuiz(c);
+    setActiveExam({
+      id:`COURSE_${code}`,
+      kind:'course',
+      code,
+      title:cq.title,
+      subtitle:cq.subtitle,
+      durationMin:5,
+      questions:cq.questions
+    });
+    setTab('tests');
+  };
+
+  const handleSaveTestScore=(id,record)=>{
+    setTestScores(prev=>{
+      const existing=prev[id];
+      if(existing&&existing.pct>record.pct)return prev;
+      return{...prev,[id]:record};
+    });
+  };
+
+  const autoCompleteCourseFromQuiz=code=>{
+    if(status(code)==='locked'){
+      toast(`Cannot auto-complete ${code}: prerequisites (${missing(code).join(', ')}) are still locked`,'err');
+      return;
+    }
+    toggle(code,-1);
+  };
+
+  const autoEnrollReady=()=>{
+    const ready=P.codes.filter(c=>status(c)==='unlocked');
+    if(!ready.length)return toast('No unlocked courses waiting to enroll','info');
+    const next={...enr};
+    ready.forEach(c=>next[c]=[false,false,false,false]);
+    setEnr(next);
+    toast(`Enrolled in ${ready.length} ready course${ready.length>1?'s':''}!`,'ok');
+  };
+
+  const completeSemester=sIdx=>{
+    const scodes=P.sems[sIdx];
+    const eligible=scodes.filter(c=>status(c)!=='locked'&&!done(c));
+    if(!eligible.length)return toast(`No unlocked/in-progress courses to complete in Sem ${sIdx+1}`,'info');
+    const ne={...enr};
+    eligible.forEach(c=>ne[c]=[true,true,true,true]);
+    const nd=x=>ne[x]&&ne[x].every(Boolean);
+    const wasUn=new Set(P.codes.filter(x=>status(x)==='unlocked'));
+    setEnr(ne);
+    setBurst(b=>b+1);
+    const un=P.codes.filter(x=>!ne[x]&&!wasUn.has(x)&&pre(x).every(nd));
+    setFresh(un);setTimeout(()=>setFresh([]),1600);
+    toast(`🎓 Completed ${eligible.length} courses in Semester ${sIdx+1}! ${un.length?`Unlocked ${un.length} new courses.`:''}`,'ok');
+  };
+
+  const addExtra=c=>{
+    const m=pre(c).filter(p=>!inPlan(p));
+    if(inPlan(c))return;
+    if(m.length)return toast(`Cannot add ${c}: add prerequisite ${m.join(', ')} first`,'err');
+    const r=buildPlan(profile,[...extras,c],customCourses);
+    if(r.error)return toast('Circular dependency: '+r.cycle.join(' → '),'err');
+    setExtras([...extras,c]);toast(`Added elective ${c} to your plan`,'ok');
+  };
+
+  const addCustomCourse=newCourse=>{
+    const nextCustom=[...customCourses,newCourse];
+    const r=buildPlan(profile,extras,nextCustom);
+    if(r.error)return toast(`Rejected: cycle detected (${r.cycle.join(' → ')})`,'err');
+    setCustomCourses(nextCustom);
+    setCustomModal(false);
+    toast(`Added custom course ${newCourse.code} to Semester ${newCourse.prefSem}`,'ok');
+  };
+
+  const testCycle=()=>{
+    const r=buildPlan(profile,extras,customCourses,{CS101:['CS201']});
+    r.error?toast(`⚠ Cycle detected (CS101 ↔ CS201): ${r.cycle.slice(0,5).join(' → ')}… Change rejected.`,'err'):toast('No cycle found','ok');
+  };
+
+  const exportJson=()=>{
+    const payload={version:2,exportedAt:new Date().toISOString(),profile,enr,extras,customCourses,grades,notes,testScores,studyStats};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`SkillSprout_${profile.name.replace(/\s+/g,'_')}.json`;
+    a.click();URL.revokeObjectURL(url);
+    toast('Roadmap & test scores exported as JSON','ok');
+  };
+
+  const importJson=e=>{
+    const file=e.target.files?.[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const d=JSON.parse(ev.target.result);
+        if(!d.profile||!d.profile.name)throw new Error('Invalid format');
+        setProfile(d.profile);setEnr(d.enr||{});setExtras(d.extras||[]);
+        setCustomCourses(d.customCourses||[]);setGrades(d.grades||{});
+        setNotes(d.notes||{});setTestScores(d.testScores||{});
+        if(d.studyStats)setStudyStats(d.studyStats);
+        toast(`Imported roadmap for ${d.profile.name}`,'ok');
+      }catch(err){toast('Invalid SkillSprout JSON file','err')}
+    };
+    reader.readAsText(file);
+    e.target.value='';
+  };
+
+  const reset=()=>{
+    try{localStorage.removeItem('skillsprout_v2');localStorage.removeItem('skillsprout_v1')}catch(e){}
+    setProfile(null);setEnr({});setExtras([]);setCustomCourses([]);setGrades({});setNotes({});setTestScores({});setActiveExam(null);setSel(null);
+    toast('Demo reset','info');
+  };
+
+  const semNames=[...[0,1,2,3].map(s=>P.sems[s]),P.overflow];
+  const cardProps=(c,i)=>({
+    key:c,c:P.by[c],i,st:status(c),miss:missing(c),enr:enr[c],grade:grades[c],
+    hasNote:!!(notes[c]&&notes[c].trim()),
+    quizScore:testScores[`COURSE_${c}`],
+    fresh:fresh.includes(c),onEnroll:enroll,onToggle:toggle,onDrop:drop,
+    onGrade:(code,pts)=>setGrades(g=>({...g,[code]:pts})),
+    onInspect:setInspectCode,
+    onTakeQuiz:launchCourseQuizFromAnywhere,
+    extra:extras.includes(c)||P.by[c].isCustom,
+    onRemove:x=>{setExtras(extras.filter(e=>e!==x));setCustomCourses(customCourses.filter(cc=>cc.code!==x));drop(x)}
+  });
+
+  return <div className="max-w-[1440px] mx-auto p-3 md:p-6">
+    <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={importJson}/>
+
+    {/* Top Navigation Bar */}
+    <header className="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:'linear-gradient(135deg,#6366f1,#10b981)',color:'#fff',boxShadow:'0 4px 16px rgba(99,102,241,.4)'}}>
+          <Icon n="spark" s={20}/>
+        </div>
+        <div>
+          <div className="text-xl font-extrabold tracking-tight leading-none">SkillSprout</div>
+          <div className="text-[11px] t-mut mt-0.5">Prerequisite-aware academic & GPA planner</div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn" onClick={()=>setEditing(true)}><Icon n="edit" s={14}/>Profile</button>
+        <button className="btn" onClick={()=>setCustomModal(true)}><Icon n="plus" s={14}/>Custom Course</button>
+        <button className="btn" onClick={exportJson} title="Export JSON backup"><Icon n="down" s={14}/>Export</button>
+        <button className="btn" onClick={()=>fileRef.current?.click()} title="Import JSON backup"><Icon n="up" s={14}/>Import</button>
+        <button className="btn btn-p" onClick={()=>setModal(true)}><Icon n="print" s={14}/>Advisor Summary</button>
+        <button className="btn" onClick={reset} title="Reset demo"><Icon n="reset" s={14}/></button>
+        <button className="btn" aria-label="Toggle theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}><Icon n={theme==='dark'?'sun':'moon'} s={14}/></button>
+      </div>
+    </header>
+
+    <div className="grid gap-4 lg:grid-cols-[310px_1fr]">
+      {/* Left Sticky Telemetry Sidebar */}
+      <aside className="grid gap-4 content-start lg:sticky lg:top-4 self-start">
+        <div className="card p-4 up">
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="text-lg font-extrabold">{profile.name}</div>
+              <div className="text-[11px] t-mut">{PATHS.find(p=>p[0]===profile.path)[1]}</div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] font-bold uppercase t-mut">Live CGPA</div>
+              <div className="mono text-lg font-extrabold t-em">{gradedCr?cgpa.toFixed(2):'—'}</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            <span className="badge t-ind">{profile.branch}</span>
+            <span className="badge t-em">Sem {profile.sem}</span>
+            <span className="badge t-am">{profile.coding} coding</span>
+          </div>
+          {P.zero&&<div className="text-[11px] t-am mt-2.5 font-medium">★ Cold-start bridge CS100 prioritized in Semester 1.</div>}
+        </div>
+
+        <div className="card p-4 up" style={{animationDelay:'60ms'}}>
+          <div className="flex justify-around">
+            <Ring id="r1" pct={doneCr/totCr*100} label="Credits" sub={`${doneCr}/${totCr} cr`}/>
+            <Ring id="r2" pct={mile} color="#fbbf24" label="Milestones" sub={`${checked}/${P.codes.length*4} mods`}/>
+          </div>
+          <div className="mt-3 pt-2.5 border-t space-y-1.5 text-xs t-mut" style={{borderColor:'var(--bd)'}}>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1"><Icon n="clock" s={13}/>Active load:</span>
+              <b className="mono" style={{color:'var(--tx)'}}>{hrs.toFixed(1)} hrs/wk</b>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1"><Icon n="award" s={13}/>Tests passed:</span>
+              <button onClick={()=>setTab('tests')} className="mono font-bold t-em hover:underline">{testsPassedCount} verified →</button>
+            </div>
+          </div>
+        </div>
+
+        <FocusWidget
+          enrolledCodes={P.codes.filter(c=>status(c)==='enrolled')}
+          by={P.by}
+          studyStats={studyStats}
+          onCompleteSession={(code,mins)=>{
+            const today=new Date().toDateString();
+            setStudyStats(s=>({
+              sessions:(s.sessions||0)+1,
+              streak:s.lastDate===today?(s.streak||1):(s.streak||0)+1,
+              lastDate:today
+            }));
+            toast(`⏱ Logged ${mins}m focus session${code?` on ${code}`:''}!`,'ok');
+          }}
+        />
+
+        <div className="card p-4 up text-xs" style={{animationDelay:'180ms'}}>
+          <div className="font-bold mb-1 t-em">✓ DAG Valid · {P.codes.length} Courses · 0 Cycles</div>
+          <div className="t-mut mb-2.5">Kahn’s topological order verified across 4 semesters.</div>
+          <button className="btn w-full" onClick={testCycle}><Icon n="alert" s={13}/>Simulate Cycle Rejection</button>
+        </div>
+      </aside>
+
+      {/* Main Workspace */}
+      <main>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <div className="seg-tabs overflow-x-auto">
+            {[
+              ['roadmap','map','Roadmap'],
+              ['tests','award','Skill Tests'],
+              ['gpa','calc','GPA Simulator'],
+              ['graph','graph','Dependency Graph'],
+              ['catalog','book','Catalog']
+            ].map(([k,i,t])=><button key={k} className={'tab '+(tab===k?'on':'')} onClick={()=>{if(k!=='tests')setActiveExam(null);setTab(k)}}>
+              <Icon n={i} s={15}/>
+              <span>{t}</span>
+              {k==='tests'&&testsPassedCount>0&&<span className="mono text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">{testsPassedCount}</span>}
+            </button>)}
+          </div>
+
+          {tab==='roadmap'&&<div className="flex flex-wrap items-center gap-2">
+            <button className="btn btn-a btn-xs" onClick={autoEnrollReady}><Icon n="zap" s={13}/>Auto-Enroll Ready</button>
+          </div>}
+        </div>
+
+        {/* Roadmap View + Quick Filter Bar */}
+        {tab==='roadmap'&&<>
+          <div className="card p-3 mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="relative flex-1" style={{minWidth:180}}>
+              <span className="absolute left-3 top-2.5 t-mut"><Icon n="search" s={14}/></span>
+              <input ref={searchRef} className="inp py-1.5 text-xs" style={{paddingLeft:32}} placeholder="Filter roadmap courses… (press /)" value={roadSearch} onChange={e=>setRoadSearch(e.target.value)}/>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {[['All','All'],['unlocked','Ready'],['enrolled','In Progress'],['completed','Completed'],['locked','Locked']].map(([val,lbl])=>
+                <button key={val} onClick={()=>setRoadFilter(val)} className={`btn btn-xs ${roadFilter===val?'btn-p':''}`}>{lbl}</button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-3.5 md:grid-cols-2 2xl:grid-cols-4 items-start">
+            {semNames.map((codes,s)=>{
+              if(s===4&&!codes.length)return null;
+              const q=roadSearch.trim().toLowerCase();
+              const filtered=codes.filter(c=>(roadFilter==='All'||status(c)===roadFilter)&&(!q||c.toLowerCase().includes(q)||P.by[c].title.toLowerCase().includes(q)));
+              const sGraded=codes.filter(c=>grades[c]!=null);
+              const sCr=sGraded.reduce((a,c)=>a+P.by[c].credits,0);
+              const sgpa=sCr?(sGraded.reduce((a,c)=>a+grades[c]*P.by[c].credits,0)/sCr).toFixed(2):null;
+
+              return <section key={s} className="card p-3.5 up" style={{animationDelay:s*75+'ms'}}>
+                <div className="flex items-start justify-between gap-2">
+                  <button className="flex-1 text-left" onClick={()=>setOpen(o=>({...o,[s]:!o[s]}))}>
+                    <div className="font-extrabold text-[15px] flex items-center gap-1.5 flex-wrap">
+                      <span>{s<4?'Semester '+(s+1):'Overflow'}</span>
+                      {s+1===profile.sem&&<span className="badge t-em">Current</span>}
+                      {sgpa&&<span className="badge t-ind mono">SGPA {sgpa}</span>}
+                    </div>
+                    <div className="text-[11px] t-mut mt-0.5">{codes.length} courses · {codes.reduce((a,c)=>a+P.by[c].credits,0)} cr · {codes.filter(done).length} done</div>
+                  </button>
+                  <div className="flex items-center gap-1">
+                    {s<4&&codes.some(c=>status(c)!=='locked'&&!done(c))&&<button className="btn btn-xs" onClick={()=>completeSemester(s)} title="Mark all unlocked courses in this semester complete"><Icon n="check" s={12}/></button>}
+                    <button className="md:hidden btn btn-xs" onClick={()=>setOpen(o=>({...o,[s]:!o[s]}))}><Icon n="chev" s={13}/></button>
+                  </div>
+                </div>
+
+                <div className={(open[s]?'grid':'hidden')+' md:grid gap-2.5 mt-3'}>
+                  {filtered.map((c,i)=><CourseCard {...cardProps(c,i)}/>)}
+                  {!filtered.length&&<div className="text-xs t-mut text-center py-4">No matching courses in this semester.</div>}
+                </div>
+              </section>;
+            })}
+          </div>
+        </>}
+
+        {/* Skill & Readiness Tests Suite */}
+        {tab==='tests'&&<SkillTestsSuite
+          profile={profile}
+          P={P}
+          status={status}
+          missing={missing}
+          testScores={testScores}
+          onSaveScore={handleSaveTestScore}
+          onAutoCompleteCourse={autoCompleteCourseFromQuiz}
+          activeExam={activeExam}
+          setActiveExam={setActiveExam}
+          toast={toast}
+        />}
+
+        {tab==='gpa'&&<GpaSimulator
+          P={P}
+          grades={grades}
+          onGrade={(code,pts)=>setGrades(g=>({...g,[code]:pts}))}
+          onBulkSim={val=>{
+            if(val===null){setGrades({});toast('Cleared all grades','info');return}
+            const next={...grades};
+            P.codes.forEach(c=>{if(next[c]==null)next[c]=val});
+            setGrades(next);
+            toast(`Simulated ${val} grade points across ungraded courses`,'ok');
+          }}
+        />}
+
+        {tab==='graph'&&<Graph P={P} status={status} sel={sel} setSel={setSel} onInspect={setInspectCode}/>}
+
+        {tab==='catalog'&&<Catalog
+          P={P}
+          status={status}
+          missing={missing}
+          inPlan={inPlan}
+          testScores={testScores}
+          addExtra={addExtra}
+          onEnroll={enroll}
+          onInspect={setInspectCode}
+          onTakeQuiz={launchCourseQuizFromAnywhere}
+          onOpenCustom={()=>setCustomModal(true)}
+        />}
+      </main>
+    </div>
+
+    {/* Course Inspector Slide-Over Drawer */}
+    <CourseInspector
+      code={inspectCode}
+      P={P}
+      status={status}
+      missing={missing}
+      enr={enr}
+      grade={inspectCode?grades[inspectCode]:null}
+      note={inspectCode?notes[inspectCode]:''}
+      quizScore={inspectCode?testScores[`COURSE_${inspectCode}`]:null}
+      onSaveNote={(code,txt)=>setNotes(n=>({...n,[code]:txt}))}
+      onEnroll={enroll}
+      onDrop={drop}
+      onToggle={toggle}
+      onGrade={(code,pts)=>setGrades(g=>({...g,[code]:pts}))}
+      onClose={()=>setInspectCode(null)}
+      onSelectCourse={setInspectCode}
+      onTakeQuiz={launchCourseQuizFromAnywhere}
+    />
+
+    {/* Custom Course Creator Modal */}
+    {customModal&&<CustomCourseModal P={P} onAdd={addCustomCourse} onClose={()=>setCustomModal(false)} toast={toast}/>}
+
+    {/* Advisor Print Modal */}
+    {modal&&<div className="fixed inset-0 z-50 overflow-auto p-4 flex items-start justify-center" style={{background:'rgba(2,6,23,.68)',backdropFilter:'blur(6px)'}} onClick={()=>setModal(false)}>
+      <div className="card-elev up w-full max-w-3xl p-6 my-6" onClick={e=>e.stopPropagation()}>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-lg font-extrabold">Advisor Summary & Transcript Plan</h2>
+          <div className="flex gap-2">
+            <button className="btn btn-p" onClick={()=>window.print()}><Icon n="print" s={14}/>Print / Save PDF</button>
+            <button className="btn" onClick={()=>setModal(false)}><Icon n="x" s={14}/></button>
+          </div>
+        </div>
+        <Summary profile={profile} P={P} status={status} grades={grades} testScores={testScores} cgpa={cgpa} gradedCr={gradedCr} totCr={totCr} doneCr={doneCr} mile={mile}/>
+      </div>
+    </div>}
+
+    {modal&&<div id="print-area"><Summary profile={profile} P={P} status={status} grades={grades} testScores={testScores} cgpa={cgpa} gradedCr={gradedCr} totCr={totCr} doneCr={doneCr} mile={mile} print/></div>}
+
+    {burst>0&&Array.from({length:24},(_,i)=><span key={burst+'-'+i} className="cf" style={{background:['#818cf8','#34d399','#fbbf24','#fb7185','#38bdf8'][i%5],'--dx':(Math.cos(i*.85)*(85+i*9))+'px','--dy':(Math.sin(i*.85)*(85+i*7)-65)+'px'}}/>)}
+    <Toasts toasts={toasts} TC={TC}/>
+  </div>;
+}
+
+function Summary({profile,P,status,grades,testScores,cgpa,gradedCr,totCr,doneCr,mile,print}){
+  const c=print?{color:'#000'}:{};
+  const verifiedTests=Object.values(testScores||{}).filter(s=>s&&s.passed);
+  return <div style={c} className="text-sm">
+    <div className="font-extrabold text-base">SkillSprout Academic Roadmap — {profile.name}</div>
+    <div className={print?'':'t-mut'}>{profile.branch} · Semester {profile.sem} · {profile.coding} coding · Pathway: {PATHS.find(p=>p[0]===profile.path)[1]}</div>
+    <div className="my-2.5">Credits completed: <b>{doneCr}/{totCr}</b> · Milestones: <b>{Math.round(mile)}%</b> · Cumulative GPA: <b>{gradedCr?cgpa.toFixed(2):'N/A'}</b> · Verified Tests: <b>{verifiedTests.length}</b></div>
+    {[0,1,2,3].map(s=><div key={s} className="mb-3"><div className="font-bold">Semester {s+1}</div>
+      <table className="w-full text-xs" style={{borderCollapse:'collapse'}}><tbody>{P.sems[s].map(code=>{
+        const qSc=testScores?.[`COURSE_${code}`];
+        return <tr key={code} style={{borderBottom:'1px solid #8884'}}>
+          <td className="py-1 pr-2 font-bold mono">{code}</td>
+          <td>{P.by[code].title}</td>
+          <td>{P.by[code].credits} cr</td>
+          <td>{P.by[code].prerequisites.join(', ')||'—'}</td>
+          <td>{grades[code]!=null?`Grade: ${grades[code]}`:''}</td>
+          <td>{qSc?`Quiz: ${qSc.pct}%`:''}</td>
+          <td className="text-right">{SB[status(code)][0]}</td>
+        </tr>;
+      })}</tbody></table></div>)}
+    {verifiedTests.length>0&&<div className="mb-3">
+      <div className="font-bold mb-1">Verified Competency & Readiness Assessments</div>
+      <div className="text-xs">{verifiedTests.map(t=>`${t.title} (${t.pct}%)`).join(' · ')}</div>
+    </div>}
+    {P.overflow.length>0&&<div className="mb-2">Overflow: {P.overflow.join(', ')}</div>}
+    <div className="mt-6 flex justify-between text-xs"><span>Student signature: ____________________</span><span>Advisor sign-off: ____________________  Date: __________</span></div></div>;
+}
+
+function Toasts({toasts,TC}){
+  return <div className="fixed z-[90] grid gap-2" style={{right:14,bottom:'calc(14px + env(safe-area-inset-bottom,0px))'}}>{toasts.map(t=><div key={t.id} className="toast card-elev px-4 py-3 text-xs font-semibold" style={{'--ac':TC[t.type]}}>{t.msg}</div>)}</div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
